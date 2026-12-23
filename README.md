@@ -142,7 +142,7 @@
     <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
   </a>
   &nbsp;
-  <a href="https://adhii-portfolio.netlify.app/">
+  <a href="https://adhii-webpage.vercel.app/">
     <img src="https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=googlechrome&logoColor=38bdf8" alt="Portfolio" />
   </a>
   &nbsp;
