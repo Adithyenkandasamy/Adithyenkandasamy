@@ -15,7 +15,7 @@
   <a href="https://github.com/Adithyenkandasamy?tab=followers">
     <img src="https://img.shields.io/github/followers/Adithyenkandasamy?label=Followers&style=flat-square&color=38bdf8" alt="GitHub Followers" />
   </a>
-  <a href="https://adhii-portfolio.netlify.app/">
+  <a href="https://adhii-webpage.vercel.app/">
     <img src="https://img.shields.io/badge/Portfolio-000000?style=flat-square&logo=googlechrome&logoColor=38bdf8" alt="Portfolio" />
   </a>
   <a href="https://linkedin.com/in/adithyen-k">
