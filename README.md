@@ -36,7 +36,16 @@
 - 🐧 **Linux Power User:** Working and developing daily inside an Arch Linux terminal environment
 
 ---
+# 🏆 GitBuddy Rank
 
+<p align="center">
+  <a href="https://gitbuddy-project.vercel.app/analyze/Adithyenkandasamy">
+    <img src="https://img.shields.io/badge/GitBuddy-View_My_Rank-38bdf8?style=for-the-badge&logo=github&logoColor=white&labelColor=0f172a" alt="GitBuddy Rank" />
+  </a>
+</p>
+
+---
+---
 # 🛠️ Tech Stack
 
 ### 💻 Languages
