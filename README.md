@@ -10,6 +10,8 @@
 
 <img src="assets/contributions.svg" width="100%" alt="Contribution Matrix" />
 
+<img src="assets/github-contribution-grid-snake-dark.svg" width="100%" alt="Contribution Grid Snake Animation" />
+
 <img src="assets/languages.svg" width="100%" alt="Language Distribution" />
 
 <img src="assets/projects.svg" width="100%" alt="Featured Projects" />

@@ -25,21 +25,21 @@
     <text x="42" y="31" fill="#00FF66" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.2">04</text>
     <text x="78" y="31" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="1.5">LANGUAGE DISTRIBUTION</text>
     <rect x="716" y="16" width="160" height="20" rx="4" fill="#0B1710" stroke="#173A26" stroke-width="1" />
-    <text x="796.0" y="30" text-anchor="middle" fill="#8AA596" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10" letter-spacing="0.8">125 REPOS // 13.0 MB</text>
+    <text x="796.0" y="30" text-anchor="middle" fill="#8AA596" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10" letter-spacing="0.8">125 REPOS // 13.1 MB</text>
     <line x1="24" y1="42" x2="876" y2="42" stroke="url(#accent-line)" stroke-width="1" />
   </g>
 <rect x="24" y="54" width="852" height="248" rx="8" fill="#0B1710" stroke="#173A26" stroke-width="1" />
 <rect x="40" y="72" width="820" height="12" rx="4" fill="#08140D" stroke="#173A26" stroke-width="0.8" />
-<rect x="40.00" y="72" width="369.82" height="12" rx="2" fill="#00FF66" />
-<rect x="409.82" y="72" width="260.76" height="12" rx="2" fill="#00C853" />
-<rect x="670.58" y="72" width="63.14" height="12" rx="2" fill="#078C45" />
-<rect x="733.72" y="72" width="59.04" height="12" rx="2" fill="#00A84F" />
-<rect x="792.76" y="72" width="23.78" height="12" rx="2" fill="#397A55" />
-<rect x="816.54" y="72" width="43.46" height="12" rx="2" fill="#1E5638" />
+<rect x="40.00" y="72" width="372.28" height="12" rx="2" fill="#00FF66" />
+<rect x="412.28" y="72" width="258.30" height="12" rx="2" fill="#00C853" />
+<rect x="670.58" y="72" width="62.32" height="12" rx="2" fill="#078C45" />
+<rect x="732.90" y="72" width="58.22" height="12" rx="2" fill="#00A84F" />
+<rect x="791.12" y="72" width="23.78" height="12" rx="2" fill="#397A55" />
+<rect x="814.90" y="72" width="45.10" height="12" rx="2" fill="#1E5638" />
 <rect x="40" y="103" width="9" height="9" rx="2" fill="#00FF66" />
 <text x="58" y="112" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">PYTHON</text>
 <rect x="204" y="102" width="498" height="12" rx="3" fill="#08140D" stroke="#173A26" stroke-width="0.8" />
-<rect x="204" y="102" width="224.6" height="12" rx="3" fill="#00FF66" />
+<rect x="204" y="102" width="226.1" height="12" rx="3" fill="#00FF66" />
 <line x1="228" y1="102" x2="228" y2="114" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="252" y1="102" x2="252" y2="114" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="276" y1="102" x2="276" y2="114" stroke="#0B1710" stroke-width="1" opacity="0.55" />
@@ -60,12 +60,12 @@
 <line x1="636" y1="102" x2="636" y2="114" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="660" y1="102" x2="660" y2="114" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="684" y1="102" x2="684" y2="114" stroke="#0B1710" stroke-width="1" opacity="0.55" />
-<text x="718" y="112" fill="#00FF66" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">45.1%</text>
-<text x="860" y="112" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">5.9 MB</text>
+<text x="718" y="112" fill="#00FF66" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">45.4%</text>
+<text x="860" y="112" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">6.0 MB</text>
 <rect x="40" y="133" width="9" height="9" rx="2" fill="#00C853" />
 <text x="58" y="142" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">TYPESCRIPT</text>
 <rect x="204" y="132" width="498" height="12" rx="3" fill="#08140D" stroke="#173A26" stroke-width="0.8" />
-<rect x="204" y="132" width="158.4" height="12" rx="3" fill="#00C853" />
+<rect x="204" y="132" width="156.9" height="12" rx="3" fill="#00C853" />
 <line x1="228" y1="132" x2="228" y2="144" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="252" y1="132" x2="252" y2="144" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="276" y1="132" x2="276" y2="144" stroke="#0B1710" stroke-width="1" opacity="0.55" />
@@ -86,12 +86,12 @@
 <line x1="636" y1="132" x2="636" y2="144" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="660" y1="132" x2="660" y2="144" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="684" y1="132" x2="684" y2="144" stroke="#0B1710" stroke-width="1" opacity="0.55" />
-<text x="718" y="142" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">31.8%</text>
+<text x="718" y="142" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">31.5%</text>
 <text x="860" y="142" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">4.1 MB</text>
 <rect x="40" y="163" width="9" height="9" rx="2" fill="#078C45" />
 <text x="58" y="172" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">DART</text>
 <rect x="204" y="162" width="498" height="12" rx="3" fill="#08140D" stroke="#173A26" stroke-width="0.8" />
-<rect x="204" y="162" width="38.3" height="12" rx="3" fill="#078C45" />
+<rect x="204" y="162" width="37.8" height="12" rx="3" fill="#078C45" />
 <line x1="228" y1="162" x2="228" y2="174" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="252" y1="162" x2="252" y2="174" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="276" y1="162" x2="276" y2="174" stroke="#0B1710" stroke-width="1" opacity="0.55" />
@@ -112,12 +112,12 @@
 <line x1="636" y1="162" x2="636" y2="174" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="660" y1="162" x2="660" y2="174" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="684" y1="162" x2="684" y2="174" stroke="#0B1710" stroke-width="1" opacity="0.55" />
-<text x="718" y="172" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">7.7%</text>
+<text x="718" y="172" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">7.6%</text>
 <text x="860" y="172" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">996 KB</text>
 <rect x="40" y="193" width="9" height="9" rx="2" fill="#00A84F" />
 <text x="58" y="202" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">JAVASCRIPT</text>
 <rect x="204" y="192" width="498" height="12" rx="3" fill="#08140D" stroke="#173A26" stroke-width="0.8" />
-<rect x="204" y="192" width="35.9" height="12" rx="3" fill="#00A84F" />
+<rect x="204" y="192" width="35.4" height="12" rx="3" fill="#00A84F" />
 <line x1="228" y1="192" x2="228" y2="204" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="252" y1="192" x2="252" y2="204" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="276" y1="192" x2="276" y2="204" stroke="#0B1710" stroke-width="1" opacity="0.55" />
@@ -138,7 +138,7 @@
 <line x1="636" y1="192" x2="636" y2="204" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="660" y1="192" x2="660" y2="204" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="684" y1="192" x2="684" y2="204" stroke="#0B1710" stroke-width="1" opacity="0.55" />
-<text x="718" y="202" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">7.2%</text>
+<text x="718" y="202" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">7.1%</text>
 <text x="860" y="202" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">931 KB</text>
 <rect x="40" y="223" width="9" height="9" rx="2" fill="#397A55" />
 <text x="58" y="232" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">JUPYTER NOTEBOOK</text>
@@ -191,5 +191,5 @@
 <line x1="660" y1="252" x2="660" y2="264" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <line x1="684" y1="252" x2="684" y2="264" stroke="#0B1710" stroke-width="1" opacity="0.55" />
 <text x="718" y="262" fill="#E8F5EC" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="11" font-weight="700">5.5%</text>
-<text x="860" y="262" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">710 KB</text>
+<text x="860" y="262" text-anchor="end" fill="#397A55" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10">715 KB</text>
 </svg>
