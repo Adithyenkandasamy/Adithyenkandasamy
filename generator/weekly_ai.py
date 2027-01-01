@@ -15,8 +15,7 @@ import requests
 from generator.github_client import GitHubClient
 from generator.logger import get_logger
 from generator.store import load_dataset, replace_readme_marker, save_dataset_if_changed
-from renderer.common import validate_svg
-from renderer.editorial import render_weekly_ai_svg
+from renderer.ascii_linux import render_linux_weekly_ai
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 log = get_logger("weekly_ai")
@@ -237,17 +236,7 @@ def _deterministic_weekly_report(window: dict[str, Any]) -> dict[str, Any]:
 
 
 def _format_weekly_markdown(report: dict[str, Any]) -> str:
-    repos_md = ", ".join(f"`{r}`" for r in report.get("repositories") or []) or "_None recorded this week_"
-    tech_md = ", ".join(f"`{t}`" for t in report.get("technologies") or []) or "_None detected this week_"
-    return "\n".join(
-        [
-            '<div align="center">',
-            '  <img src="assets/visualizations/weekly-ai.svg" width="100%" alt="Weekly AI Dispatch" />',
-            "</div>",
-            "",
-            f"<sub>**Projects:** {repos_md} · **Explored:** {tech_md} · **Observation:** {report['ai_observation']}</sub>",
-        ]
-    )
+    return render_linux_weekly_ai(report)
 
 
 def run_weekly_ai(root_dir: Path = ROOT_DIR) -> bool:
@@ -346,27 +335,16 @@ def run_weekly_ai(root_dir: Path = ROOT_DIR) -> bool:
         ignore_keys=("generated_at", "last_error"),
         force=had_prior_error,
     )
-    svg_path = root_dir / "assets" / "visualizations" / "weekly-ai.svg"
-    if changed or not svg_path.exists():
-        svg_text = render_weekly_ai_svg(
-            profile_cfg,
-            payload,
-            stickers_dir=root_dir / "assets" / "stickers",
+    readme_path = root_dir / "README.md"
+    if changed and readme_path.exists():
+        cur = readme_path.read_text(encoding="utf-8")
+        updated, rm_changed = replace_readme_marker(
+            cur,
+            "WEEKLY_AI",
+            _format_weekly_markdown(payload),
         )
-        validate_svg(svg_text, label="weekly-ai.svg")
-        svg_path.parent.mkdir(parents=True, exist_ok=True)
-        svg_path.write_text(svg_text + "\n", encoding="utf-8")
-
-        readme_path = root_dir / "README.md"
-        if readme_path.exists():
-            cur = readme_path.read_text(encoding="utf-8")
-            updated, rm_changed = replace_readme_marker(
-                cur,
-                "WEEKLY_AI",
-                _format_weekly_markdown(payload),
-            )
-            if rm_changed:
-                readme_path.write_text(updated, encoding="utf-8")
+        if rm_changed:
+            readme_path.write_text(updated, encoding="utf-8")
         log.info("Updated weekly AI report", extra={"fields": {"provider": used_provider}})
         return True
 

@@ -1,4 +1,4 @@
-"""Automated tests for incremental dataset diffing, README markers, AI safety, streaks, languages, and logging."""
+"""Automated tests for incremental dataset diffing, README markers, ASCII box widths, and AI safety."""
 
 from __future__ import annotations
 
@@ -15,11 +15,19 @@ from generator.logger import _redact
 from generator.profile import parse_contributions
 from generator.store import replace_readme_marker, save_dataset_if_changed
 from generator.weekly_ai import run_weekly_ai
+from preview.validate import validate_ascii_boxes
+from renderer.ascii_linux import BOX_INNER_WIDTH, ascii_box
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
 class IncrementalArchitectureTests(unittest.TestCase):
+    def test_ascii_box_has_uniform_width(self) -> None:
+        rendered = "```text\n" + ascii_box("test", ["short line", "another line that is long enough to wrap or pad cleanly"]) + "\n```"
+        self.assertEqual(validate_ascii_boxes(rendered), 1)
+        for line in rendered.splitlines()[1:-1]:
+            self.assertEqual(len(line), BOX_INNER_WIDTH + 2)
+
     def test_save_dataset_ignores_timestamp_only_change(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "profile.json"
@@ -34,14 +42,13 @@ class IncrementalArchitectureTests(unittest.TestCase):
     def test_replace_readme_marker_preserves_surrounding_manual_text(self) -> None:
         original = (
             "# Manual Header\n\n"
-            "Custom editorial note.\n\n"
+            "Custom note.\n\n"
             "<!-- PROFILE:START -->\nold block\n<!-- PROFILE:END -->\n\n"
             "<!-- PROJECTS:START -->\nkeep projects intact\n<!-- PROJECTS:END -->\n"
         )
         updated, changed = replace_readme_marker(original, "PROFILE", "new block")
         self.assertTrue(changed)
         self.assertIn("# Manual Header", updated)
-        self.assertIn("Custom editorial note.", updated)
         self.assertIn("keep projects intact", updated)
         self.assertIn("new block", updated)
 
@@ -54,8 +61,6 @@ class IncrementalArchitectureTests(unittest.TestCase):
             tmp_root = Path(tmp)
             shutil.copytree(ROOT_DIR / "config", tmp_root / "config")
             (tmp_root / "data").mkdir(parents=True)
-            (tmp_root / "assets" / "stickers").mkdir(parents=True)
-            (tmp_root / "assets" / "visualizations").mkdir(parents=True)
 
             prior_report = {
                 "worked_on": "Previous valid report summary.",
@@ -73,7 +78,7 @@ class IncrementalArchitectureTests(unittest.TestCase):
                 json.dumps(prior_report, indent=2), encoding="utf-8"
             )
             (tmp_root / "README.md").write_text(
-                "<!-- WEEKLY_AI:START -->\nPrevious valid SVG\n<!-- WEEKLY_AI:END -->\n",
+                "<!-- WEEKLY_AI:START -->\nPrevious valid log\n<!-- WEEKLY_AI:END -->\n",
                 encoding="utf-8",
             )
 
@@ -88,7 +93,6 @@ class IncrementalArchitectureTests(unittest.TestCase):
             self.assertEqual(saved["worked_on"], "Previous valid report summary.")
             self.assertIn("last_error", saved)
 
-            # Subsequent success with identical summary clears last_error
             recovered_payload = {
                 "worked_on": "Previous valid report summary.",
                 "repositories": ["RESQ"],

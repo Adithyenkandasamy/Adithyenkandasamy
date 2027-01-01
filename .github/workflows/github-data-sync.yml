@@ -2,7 +2,6 @@ name: GitHub Data Sync
 
 on:
   schedule:
-    # Periodic GitHub telemetry sync (note: GitHub Actions cron may experience slight delays)
     - cron: "0 */6 * * *"
   repository_dispatch:
     types: [github-data-sync]
@@ -50,22 +49,22 @@ jobs:
         run: |
           EXTRA_ARGS=""
           if [ "${{ github.event_name }}" = "push" ]; then
-            EXTRA_ARGS="--force --rebuild-static"
+            EXTRA_ARGS="--force"
           fi
           python -m generator.sync_github --no-cache $EXTRA_ARGS
 
-      - name: Validate generated SVG and GIF assets
+      - name: Validate ASCII README, datasets, and links
         run: python preview/validate.py
 
       - name: Commit and push only changed files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/profile.json data/repositories.json data/activity.json data/languages.json assets/ README.md
+          git add data/profile.json data/repositories.json data/activity.json data/languages.json README.md
           if git diff --cached --quiet; then
-            echo "No dataset or visualization changes detected."
+            echo "No dataset or README changes detected."
             exit 0
           fi
-          git commit -m "chore(sync): incremental GitHub telemetry update [skip ci]"
+          git commit -m "chore(sync): incremental GitHub ASCII telemetry update [skip ci]"
           git pull --rebase origin main
           git push

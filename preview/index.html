@@ -3,163 +3,129 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADITHYEN® — Editorial Portfolio Preview</title>
+  <title>Adithyen K — Linux ASCII Profile Preview</title>
   <style>
     :root {
-      --bg-ivory: #FAF6EE;
-      --bg-paper: #FFFDF8;
-      --ink: #202020;
-      --muted: #6E6A63;
-      --cobalt: #4B69F0;
-      --border: #E2D9CA;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #3fb950;
+      --border: #30363d;
+    }
+    body.light {
+      --bg: #ffffff;
+      --surface: #f6f8fa;
+      --text: #1f2328;
+      --muted: #656d76;
+      --accent: #0969da;
+      --border: #d0d7de;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 56px;
-      background: #F6F8FA;
-      color: var(--ink);
+      padding: 24px 16px 48px;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     }
     .toolbar {
-      max-width: 940px;
+      max-width: 860px;
       margin: 0 auto 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 12px 16px;
-      background: var(--bg-paper);
+      padding: 10px 14px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
     }
     .toolbar button {
-      background: var(--bg-ivory);
-      color: var(--ink);
+      background: var(--bg);
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 14px;
+      border-radius: 6px;
+      padding: 5px 12px;
       cursor: pointer;
-      font-weight: 600;
+      font-family: inherit;
     }
-    .toolbar button.active {
-      background: var(--cobalt);
-      color: #FFFDF8;
-      border-color: var(--cobalt);
-    }
-    .readme-frame {
-      max-width: 940px;
+    main {
+      max-width: 860px;
       margin: 0 auto;
       padding: 28px;
-      background: #FFFFFF;
-      border: 1px solid #D0D7DE;
-      border-radius: 10px;
-      transition: max-width 0.2s ease;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg);
     }
-    .readme-frame.mobile {
-      max-width: 390px;
-      padding: 12px;
-    }
-    .stack {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-    }
-    .stack img.panel {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-    .pill-row img {
-      height: 40px;
-      width: auto;
-      display: block;
-    }
-    .links-row {
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
-      text-align: center;
-      color: var(--muted);
+      line-height: 1.45;
+      color: var(--text);
     }
-    .links-row a {
-      color: var(--cobalt);
-      font-weight: 600;
+    h3 {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      margin: 22px 0 8px;
+      color: var(--accent);
+    }
+    .links {
+      text-align: center;
+      font-size: 14px;
+      margin: 14px 0;
+    }
+    .links a {
+      color: var(--accent);
       text-decoration: none;
+      font-weight: 600;
     }
-    .links-row a:hover { text-decoration: underline; }
-    .subnote {
-      font-size: 11.5px;
-      color: var(--muted);
-      text-align: center;
-    }
+    .links a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span>ADITHYEN® — EDITORIAL MAGAZINE README PREVIEW</span>
-    <div>
-      <button id="btn-desktop" class="active" onclick="setMode('desktop')">Desktop (940px)</button>
-      <button id="btn-mobile" onclick="setMode('mobile')">Mobile (390px)</button>
-    </div>
+    <span>LINUX ASCII README PREVIEW (loaded directly from ../README.md)</span>
+    <button onclick="document.body.classList.toggle('light')">Toggle Dark / Light</button>
   </div>
-
-  <main id="frame" class="readme-frame">
-    <div class="stack">
-      <img class="panel" src="../assets/animations/hero-magazine.gif" alt="Hero" />
-      <div class="pill-row">
-        <a href="https://adhii-webpage.vercel.app"><img src="../assets/visualizations/btn_portfolio.svg" alt="Portfolio" /></a>
-        <a href="https://github.com/Adithyenkandasamy"><img src="../assets/visualizations/btn_github.svg" alt="GitHub" /></a>
-        <a href="https://www.linkedin.com/in/adithyen-k/"><img src="../assets/visualizations/btn_linkedin.svg" alt="LinkedIn" /></a>
-      </div>
-      <img class="panel" src="../assets/visualizations/about-spread.svg" alt="About Me" />
-      <img class="panel" src="../assets/visualizations/tech-playground.svg" alt="Technology Playground" />
-      <img class="panel" src="../assets/visualizations/projects-showcase.svg" alt="Project Showcase" />
-      <div class="links-row">
-        <a href="https://github.com/Adithyenkandasamy/Url_Shortner_HLD">URL Shortener</a> ·
-        <span>MessMate <em>(private)</em></span> ·
-        <a href="https://github.com/Adithyenkandasamy/RESQ">RESQ</a> ·
-        <span>Magizh Innovation <em>(private)</em></span>
-      </div>
-      <img class="panel" src="../assets/visualizations/snapshot.svg" alt="Developer Snapshot" />
-      <img class="panel" src="../assets/animations/ai-mascot-header.gif" alt="AI Mascot Header" />
-      <img class="panel" src="../assets/visualizations/weekly-ai.svg" alt="Weekly AI Dispatch" />
-      <img class="panel" src="../assets/visualizations/exploring.svg" alt="Currently Exploring" />
-      <img class="panel" src="../assets/visualizations/footer.svg" alt="Footer" />
-      <div class="links-row">
-        <a href="https://adhii-webpage.vercel.app">Portfolio</a> ·
-        <a href="https://github.com/Adithyenkandasamy">GitHub</a> ·
-        <a href="https://www.linkedin.com/in/adithyen-k/">LinkedIn</a>
-      </div>
-      <div class="subnote">
-        GitHub data syncs incrementally on schedule · Weekly AI Dispatch runs once per week · Stickers &amp; hero loops are pre-rendered editorial animations.
-      </div>
-    </div>
-  </main>
-
+  <main id="content">Loading README.md...</main>
   <script>
-    function setMode(mode) {
-      const frame = document.getElementById('frame');
-      const d = document.getElementById('btn-desktop');
-      const m = document.getElementById('btn-mobile');
-      if (mode === 'mobile') {
-        frame.classList.add('mobile');
-        m.classList.add('active');
-        d.classList.remove('active');
-      } else {
-        frame.classList.remove('mobile');
-        d.classList.add('active');
-        m.classList.remove('active');
-      }
-    }
+    fetch('../README.md')
+      .then(r => r.text())
+      .then(md => {
+        const out = document.getElementById('content');
+        const cleaned = md.replace(/<!--[\s\S]*?-->/g, '');
+        const parts = cleaned.split(/```text\n([\s\S]*?)\n```/g);
+        let html = '';
+        parts.forEach((chunk, i) => {
+          if (i % 2 === 1) {
+            const esc = chunk.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            html += `<pre>${esc}</pre>`;
+          } else {
+            chunk.split('\n').forEach(line => {
+              const t = line.trim();
+              if (!t || t === '---') return;
+              if (t.startsWith('### ')) {
+                html += `<h3>${t.slice(4).replace(/`/g, '')}</h3>`;
+              } else if (t.startsWith('**Repositories:**')) {
+                const links = t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                  .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+                html += `<div class="links">${links}</div>`;
+              } else if (t.startsWith('<p') || t.startsWith('<a') || t.startsWith('</p') || t.startsWith('&nbsp;')) {
+                html += line + '\n';
+              }
+            });
+          }
+        });
+        out.innerHTML = html;
+      });
   </script>
 </body>
 </html>
