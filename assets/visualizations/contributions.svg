@@ -403,7 +403,7 @@
 <rect x="845.6" y="151.6" width="11.5" height="11.5" rx="3" fill="#EBE4D8" />
 <rect x="845.6" y="166.4" width="11.5" height="11.5" rx="3" fill="#93A8FA" />
 <rect x="845.6" y="181.2" width="11.5" height="11.5" rx="3" fill="#C7D2FE" />
-<rect x="845.6" y="196.0" width="11.5" height="11.5" rx="3" fill="#C7D2FE" />
+<rect x="845.6" y="196.0" width="11.5" height="11.5" rx="3" fill="#93A8FA" />
 <text x="690" y="237" fill="#77736D" font-family="&#x27;JetBrains Mono&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="9">Less</text>
 <rect x="722" y="228" width="11" height="11" rx="2.5" fill="#EBE4D8" />
 <rect x="737" y="228" width="11" height="11" rx="2.5" fill="#C7D2FE" />
@@ -414,7 +414,7 @@
 <rect x="40" y="254" width="194" height="52" rx="10" fill="#F5F0E8" stroke="#DDD5C7" stroke-width="1" />
 <rect x="40" y="254" width="5" height="52" rx="2.5" fill="#4B69F0" />
 <text x="56" y="272" fill="#77736D" font-family="&#x27;JetBrains Mono&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="9" font-weight="700">TOTAL CONTRIBUTIONS</text>
-<text x="56" y="295" fill="#202020" font-family="&#x27;Space Grotesk&#x27;, &#x27;Inter&#x27;, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="20" font-weight="800">841</text>
+<text x="56" y="295" fill="#202020" font-family="&#x27;Space Grotesk&#x27;, &#x27;Inter&#x27;, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="20" font-weight="800">844</text>
 <rect x="248" y="254" width="194" height="52" rx="10" fill="#F5F0E8" stroke="#DDD5C7" stroke-width="1" />
 <rect x="248" y="254" width="5" height="52" rx="2.5" fill="#A9B99A" />
 <text x="264" y="272" fill="#77736D" font-family="&#x27;JetBrains Mono&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="9" font-weight="700">ACTIVE DAYS</text>
