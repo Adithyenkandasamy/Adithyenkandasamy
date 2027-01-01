@@ -14,7 +14,7 @@
 | /'\_   _/`\   GitHub   : 139 repos · 5 stars · 32 followers              |
 | \___)=(___/   Active   : 17 repos updated in last 30d                    |
 |               Web      : https://adhii-webpage.vercel.app                |
-|   [ LINUX ]   Sync UTC : 2027-01-01 18:33 UTC                            |
+|   [ LINUX ]   Sync UTC : 2027-01-01 18:41 UTC                            |
 +--------------------------------------------------------------------------+
 ```
 <!-- HERO:END -->
@@ -111,12 +111,12 @@
 |   RECENT REPOS  : Adithyenkandasamy, 10th-Social-Science, Chatting_APP_… |
 |                                                                          |
 | $ cloc --summary --by-bytes                                              |
-|   Python            [###########-------------]  45.4%                    |
+|   Python            [###########-------------]  45.5%                    |
 |   TypeScript        [########----------------]  31.5%                    |
 |   Dart              [##----------------------]   7.6%                    |
 |   JavaScript        [##----------------------]   7.1%                    |
 |   Jupyter Notebook  [#-----------------------]   2.9%                    |
-|   Other             [#-----------------------]   5.5%                    |
+|   Other             [#-----------------------]   5.4%                    |
 +--------------------------------------------------------------------------+
 ```
 <!-- PROFILE:END -->
