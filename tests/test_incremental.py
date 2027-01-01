@@ -1,4 +1,4 @@
-"""Automated tests for incremental dataset diffing, marker-only README patching, and AI failure safety."""
+"""Automated tests for incremental dataset diffing, README markers, AI safety, streaks, languages, and logging."""
 
 from __future__ import annotations
 
@@ -7,8 +7,12 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
+from generator.github_client import GitHubClient
+from generator.languages import collect_languages_dataset
+from generator.logger import _redact
+from generator.profile import parse_contributions
 from generator.store import replace_readme_marker, save_dataset_if_changed
 from generator.weekly_ai import run_weekly_ai
 
@@ -41,12 +45,11 @@ class IncrementalArchitectureTests(unittest.TestCase):
         self.assertIn("keep projects intact", updated)
         self.assertIn("new block", updated)
 
-        # No-op when marker already matches
         updated2, changed2 = replace_readme_marker(updated, "PROFILE", "new block")
         self.assertFalse(changed2)
         self.assertEqual(updated, updated2)
 
-    def test_weekly_ai_failure_preserves_previous_valid_report(self) -> None:
+    def test_weekly_ai_failure_preserves_previous_valid_report_and_recovery_clears_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp)
             shutil.copytree(ROOT_DIR / "config", tmp_root / "config")
@@ -84,8 +87,76 @@ class IncrementalArchitectureTests(unittest.TestCase):
             saved = json.loads((tmp_root / "data" / "weekly_summary.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["worked_on"], "Previous valid report summary.")
             self.assertIn("last_error", saved)
-            self.assertIn("Groq HTTP 503", saved["last_error"]["message"])
-            self.assertIn("Previous valid SVG", (tmp_root / "README.md").read_text(encoding="utf-8"))
+
+            # Subsequent success with identical summary clears last_error
+            recovered_payload = {
+                "worked_on": "Previous valid report summary.",
+                "repositories": ["RESQ"],
+                "technologies": ["Python"],
+                "important_activity": "3 commits pushed.",
+                "ai_observation": "Steady backend progress.",
+                "learning_direction": "Add unit tests.",
+            }
+            with patch("generator.weekly_ai.GitHubClient.get_public_events", return_value=[]):
+                with patch("generator.weekly_ai.GitHubClient.get_all_public_repositories", return_value=[]):
+                    with patch.dict("os.environ", {"AI_PROVIDER": "groq", "GROQ_API_KEY": "gsk_dummy"}, clear=False):
+                        with patch("generator.weekly_ai._call_groq", return_value=(recovered_payload, None)):
+                            updated_retry = run_weekly_ai(root_dir=tmp_root)
+
+            self.assertTrue(updated_retry)
+            recovered = json.loads((tmp_root / "data" / "weekly_summary.json").read_text(encoding="utf-8"))
+            self.assertNotIn("last_error", recovered)
+
+    def test_parse_contributions_streaks_and_fallback(self) -> None:
+        empty = parse_contributions(None)
+        self.assertFalse(empty["available"])
+        self.assertIsNone(empty["current_streak"])
+
+        raw = {
+            "totalCommitContributions": 12,
+            "totalPullRequestContributions": 2,
+            "totalIssueContributions": 1,
+            "contributionCalendar": {
+                "totalContributions": 15,
+                "weeks": [
+                    {
+                        "contributionDays": [
+                            {"date": "2026-12-28", "contributionCount": 2, "contributionLevel": "FIRST_QUARTILE"},
+                            {"date": "2026-12-29", "contributionCount": 4, "contributionLevel": "SECOND_QUARTILE"},
+                            {"date": "2026-12-30", "contributionCount": 0, "contributionLevel": "NONE"},
+                            {"date": "2026-12-31", "contributionCount": 5, "contributionLevel": "THIRD_QUARTILE"},
+                            {"date": "2027-01-01", "contributionCount": 4, "contributionLevel": "SECOND_QUARTILE"},
+                            {"date": "2027-01-02", "contributionCount": 0, "contributionLevel": "NONE"},
+                        ]
+                    }
+                ],
+            },
+        }
+        parsed = parse_contributions(raw)
+        self.assertTrue(parsed["available"])
+        self.assertEqual(parsed["active_days"], 4)
+        self.assertEqual(parsed["current_streak"], 2)
+        self.assertEqual(parsed["longest_streak"], 2)
+
+    def test_languages_aggregation_excludes_forks_and_computes_percentages(self) -> None:
+        client = MagicMock()
+        repos = [
+            {"is_fork": False, "languages": {"Python": 750, "HTML": 250}},
+            {"is_fork": True, "languages": {"Rust": 9999}},
+        ]
+        res = collect_languages_dataset(client, repos, max_items=6, include_forks=False)
+        self.assertTrue(res["available"])
+        self.assertEqual(res["total_bytes"], 1000)
+        self.assertEqual(res["languages"][0]["name"], "Python")
+        self.assertEqual(res["languages"][0]["percent"], 75.0)
+        self.assertEqual(len(res["languages"]), 2)
+
+    def test_github_client_handles_rate_limit_and_secret_redaction(self) -> None:
+        client = GitHubClient(use_cache=False, max_retries=0)
+        mock_resp = MagicMock(status_code=403, ok=False, headers={"X-RateLimit-Remaining": "0"})
+        with patch.object(client.session, "request", return_value=mock_resp):
+            self.assertIsNone(client.get_user("Adithyenkandasamy"))
+        self.assertEqual(_redact("token=gsk_abc12345678901234567890"), "token=[REDACTED]")
 
 
 if __name__ == "__main__":

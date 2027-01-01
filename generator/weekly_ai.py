@@ -13,11 +13,13 @@ from typing import Any
 import requests
 
 from generator.github_client import GitHubClient
+from generator.logger import get_logger
 from generator.store import load_dataset, replace_readme_marker, save_dataset_if_changed
 from renderer.common import validate_svg
 from renderer.editorial import render_weekly_ai_svg
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+log = get_logger("weekly_ai")
 
 
 def _extract_json(text: str) -> dict[str, Any] | None:
@@ -318,7 +320,7 @@ def run_weekly_ai(root_dir: Path = ROOT_DIR) -> bool:
         validated = _validate_report(raw)
         if validated is None:
             error_msg = error_msg or "AI response failed schema validation"
-            print(f"[warn] Weekly AI generation failed ({error_msg}).")
+            log.warning("Weekly AI generation failed", extra={"fields": {"provider": used_provider, "error": error_msg}})
             if previous and previous.get("worked_on"):
                 # Strictly keep previous valid report & record failure metadata
                 previous_copy = dict(previous)
@@ -327,7 +329,7 @@ def run_weekly_ai(root_dir: Path = ROOT_DIR) -> bool:
                     "failed_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                 }
                 data_path.write_text(json.dumps(previous_copy, indent=2) + "\n", encoding="utf-8")
-                print("[info] Preserved previous valid weekly_summary.json without overwriting content.")
+                log.info("Preserved previous valid weekly_summary.json without overwriting content")
                 return False
             # No prior valid report exists yet -> fall back cleanly
             validated = _deterministic_weekly_report(window)
@@ -343,10 +345,12 @@ def run_weekly_ai(root_dir: Path = ROOT_DIR) -> bool:
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     }
 
+    had_prior_error = bool(previous and "last_error" in previous)
     changed = save_dataset_if_changed(
         data_path,
         payload,
         ignore_keys=("generated_at", "last_error"),
+        force=had_prior_error,
     )
     svg_path = root_dir / "assets" / "visualizations" / "weekly-ai.svg"
     if changed or not svg_path.exists():
@@ -369,10 +373,10 @@ def run_weekly_ai(root_dir: Path = ROOT_DIR) -> bool:
             )
             if rm_changed:
                 readme_path.write_text(updated, encoding="utf-8")
-        print(f"[ok] Updated weekly AI report ({used_provider}).")
+        log.info("Updated weekly AI report", extra={"fields": {"provider": used_provider}})
         return True
 
-    print("[info] Weekly AI report unchanged; skipped regeneration.")
+    log.info("Weekly AI report unchanged; skipped regeneration")
     return False
 
 

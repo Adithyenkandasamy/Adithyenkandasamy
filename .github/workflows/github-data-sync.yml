@@ -47,7 +47,12 @@ jobs:
       - name: Run incremental GitHub Data Sync (no AI calls)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python -m generator.sync_github --no-cache
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event_name }}" = "push" ]; then
+            EXTRA_ARGS="--force --rebuild-static"
+          fi
+          python -m generator.sync_github --no-cache $EXTRA_ARGS
 
       - name: Validate generated SVG and GIF assets
         run: python preview/validate.py
@@ -62,4 +67,5 @@ jobs:
             exit 0
           fi
           git commit -m "chore(sync): incremental GitHub telemetry update [skip ci]"
+          git pull --rebase origin main
           git push

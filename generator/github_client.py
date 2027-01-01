@@ -12,6 +12,10 @@ from typing import Any
 
 import requests
 
+from generator.logger import get_logger
+
+log = get_logger("github_client")
+
 
 class GitHubClient:
     """Resilient GitHub API client supporting REST, GraphQL, retries, and disk caching."""
@@ -108,18 +112,18 @@ class GitHubClient:
                 if attempt < self.max_retries:
                     time.sleep(0.8 * (attempt + 1))
                     continue
-                print(f"[warn] Network error calling {url}: {exc}")
+                log.warning("Network error calling GitHub API", extra={"fields": {"url": url, "error": str(exc)}})
                 return None
 
             remaining = resp.headers.get("X-RateLimit-Remaining")
             if remaining is not None and remaining.isdigit() and int(remaining) < 5:
-                print(f"[warn] GitHub API rate limit low (remaining={remaining}).")
+                log.warning("GitHub API rate limit low", extra={"fields": {"remaining": remaining}})
 
             if resp.status_code in (500, 502, 503, 504) and attempt < self.max_retries:
                 time.sleep(0.8 * (attempt + 1))
                 continue
             if resp.status_code in (403, 429):
-                print(f"[warn] GitHub API rate limit/permission ({resp.status_code}) for {url}")
+                log.warning("GitHub API rate limit/permission response", extra={"fields": {"status": resp.status_code, "url": url}})
                 return None
             if resp.status_code == 404 or not resp.ok:
                 return None

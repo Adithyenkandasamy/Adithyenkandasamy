@@ -10,6 +10,7 @@ from typing import Any
 from generator.activity import collect_activity_dataset
 from generator.github_client import GitHubClient
 from generator.languages import collect_languages_dataset
+from generator.logger import get_logger
 from generator.profile import collect_profile_dataset, parse_contributions
 from generator.repositories import collect_repositories_dataset
 from generator.store import replace_readme_marker, save_dataset_if_changed
@@ -29,6 +30,7 @@ from renderer.editorial import (
 from renderer.editorial_chrome import render_editorial_footer_svg, render_pill_button_svg
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+log = get_logger("sync_github")
 
 
 def _write_svg(path: Path, svg_text: str) -> None:
@@ -187,7 +189,7 @@ def run_sync(
         use_cache=use_cache,
     )
 
-    print(f"[info] Running incremental GitHub data sync for @{username} (token={'yes' if client.has_token else 'no'})")
+    log.info("Starting incremental GitHub data sync", extra={"fields": {"username": username, "has_token": client.has_token}})
     user = client.get_user(username)
     repos = client.get_all_public_repositories(username)
     raw_contrib = client.get_contributions_graphql(username)
@@ -264,7 +266,7 @@ def run_sync(
         "static_updates": static_updates,
         "readme_modified": readme_modified,
     }
-    print(f"[ok] Incremental sync complete: {summary}")
+    log.info("Incremental sync complete", extra={"fields": summary})
     return summary
 
 
