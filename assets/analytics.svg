@@ -47,7 +47,7 @@
 <rect x="313" y="110" width="274" height="48" rx="6" fill="#0B1910" stroke="#173A26" stroke-width="1" />
 <path d="M 317 118 L 317 114 L 321 114 M 579 114 L 583 114 L 583 118 M 317 150 L 317 154 L 321 154 M 579 154 L 583 154 L 583 150" fill="none" stroke="#387A50" stroke-width="0.8" />
 <text x="327" y="139" fill="#82988A" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10" font-weight="700">CONTRIBUTIONS (1Y)</text>
-<text x="573" y="141" text-anchor="end" fill="#00FF66" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="18" font-weight="800">838</text>
+<text x="573" y="141" text-anchor="end" fill="#00FF66" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="18" font-weight="800">841</text>
 <rect x="602" y="110" width="274" height="48" rx="6" fill="#0B1910" stroke="#173A26" stroke-width="1" />
 <path d="M 606 118 L 606 114 L 610 114 M 868 114 L 872 114 L 872 118 M 606 150 L 606 154 L 610 154 M 868 154 L 872 154 L 872 150" fill="none" stroke="#387A50" stroke-width="0.8" />
 <text x="616" y="139" fill="#82988A" font-family="&#x27;JetBrains Mono&#x27;, &#x27;Fira Code&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10" font-weight="700">ACTIVE REPOS (30D)</text>
