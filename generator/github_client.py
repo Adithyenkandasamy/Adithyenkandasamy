@@ -1,4 +1,4 @@
-"""GitHub REST and GraphQL API client with disk caching and graceful fallbacks."""
+"""GitHub REST and GraphQL API client with retries, disk caching, and rate-limit safety."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import requests
 
 
 class GitHubClient:
-    """Resilient GitHub API client supporting REST, GraphQL, caching, and rate-limit safety."""
+    """Resilient GitHub API client supporting REST, GraphQL, retries, caching, and rate-limit safety."""
 
     def __init__(
         self,
@@ -24,6 +24,7 @@ class GitHubClient:
         cache_ttl_seconds: int = 900,
         use_cache: bool = True,
         timeout: int = 12,
+        max_retries: int = 2,
     ) -> None:
         self.api_base = api_base.rstrip("/")
         self.graphql_url = graphql_url
@@ -31,12 +32,13 @@ class GitHubClient:
         self.cache_ttl_seconds = cache_ttl_seconds
         self.use_cache = use_cache
         self.timeout = timeout
+        self.max_retries = max_retries
         self.token = self._resolve_token()
         self.session = requests.Session()
         self.session.headers.update(
             {
                 "Accept": "application/vnd.github+json",
-                "User-Agent": "adithyen-github-profile-dashboard/1.0",
+                "User-Agent": "adithyen-cyber-terminal/2.0",
                 "X-GitHub-Api-Version": "2022-11-28",
             }
         )
@@ -52,7 +54,6 @@ class GitHubClient:
             val = os.environ.get(env_key, "").strip()
             if val:
                 return val
-        # Local developer convenience: reuse authenticated gh CLI token if available.
         try:
             proc = subprocess.run(
                 ["gh", "auth", "token"],
@@ -104,29 +105,37 @@ class GitHubClient:
             pass
 
     def _request_json(self, method: str, url: str, **kwargs: Any) -> Any | None:
-        try:
-            resp = self.session.request(method, url, timeout=self.timeout, **kwargs)
-        except requests.RequestException as exc:
-            print(f"[warn] Network error calling {url}: {exc}")
-            return None
+        for attempt in range(self.max_retries + 1):
+            try:
+                resp = self.session.request(method, url, timeout=self.timeout, **kwargs)
+            except requests.RequestException as exc:
+                if attempt < self.max_retries:
+                    time.sleep(0.8 * (attempt + 1))
+                    continue
+                print(f"[warn] Network error calling {url}: {exc}")
+                return None
 
-        remaining = resp.headers.get("X-RateLimit-Remaining")
-        if remaining is not None and remaining.isdigit() and int(remaining) < 5:
-            print(f"[warn] GitHub API rate limit nearly exhausted (remaining={remaining}).")
+            remaining = resp.headers.get("X-RateLimit-Remaining")
+            if remaining is not None and remaining.isdigit() and int(remaining) < 5:
+                print(f"[warn] GitHub API rate limit nearly exhausted (remaining={remaining}).")
 
-        if resp.status_code in (403, 429):
-            print(f"[warn] GitHub API rate limit/permission response ({resp.status_code}) for {url}")
-            return None
-        if resp.status_code == 404:
-            return None
-        if not resp.ok:
-            print(f"[warn] GitHub API HTTP {resp.status_code} for {url}")
-            return None
+            if resp.status_code in (500, 502, 503, 504) and attempt < self.max_retries:
+                time.sleep(0.8 * (attempt + 1))
+                continue
+            if resp.status_code in (403, 429):
+                print(f"[warn] GitHub API rate limit/permission response ({resp.status_code}) for {url}")
+                return None
+            if resp.status_code == 404:
+                return None
+            if not resp.ok:
+                print(f"[warn] GitHub API HTTP {resp.status_code} for {url}")
+                return None
 
-        try:
-            return resp.json()
-        except ValueError:
-            return None
+            try:
+                return resp.json()
+            except ValueError:
+                return None
+        return None
 
     def get_rest(self, path_or_url: str, params: dict[str, Any] | None = None) -> Any | None:
         url = (
@@ -185,7 +194,6 @@ class GitHubClient:
         return data if isinstance(data, list) else []
 
     def get_all_public_repositories(self, username: str) -> list[dict[str, Any]]:
-        """Fetch public owned repositories via GraphQL (with language sizes) or REST fallback."""
         if self.has_token:
             gql_repos = self._fetch_repos_graphql(username)
             if gql_repos is not None:
@@ -215,7 +223,7 @@ class GitHubClient:
                         "primary_language": item.get("language"),
                         "updated_at": item.get("updated_at"),
                         "pushed_at": item.get("pushed_at"),
-                        "languages": None,  # populated lazily if needed
+                        "languages": None,
                     }
                 )
             if len(batch) < 100:
@@ -232,7 +240,7 @@ class GitHubClient:
               after: $after,
               privacy: PUBLIC,
               ownerAffiliations: OWNER,
-              orderBy: {field: UPDATED_AT, direction: DESC}
+              orderBy: {field: PUSHED_AT, direction: DESC}
             ) {
               pageInfo {
                 hasNextPage
@@ -330,11 +338,3 @@ class GitHubClient:
         if not resp:
             return None
         return ((resp.get("data") or {}).get("user") or {}).get("contributionsCollection")
-
-    @staticmethod
-    def check_url_available(url: str, timeout: int = 4) -> bool:
-        try:
-            resp = requests.get(url, timeout=timeout)
-            return resp.status_code == 200
-        except requests.RequestException:
-            return False

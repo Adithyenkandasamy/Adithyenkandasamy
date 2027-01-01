@@ -1,10 +1,10 @@
 {
   "featured_projects": [
     {
-      "name": "URL Shortener",
+      "name": "URL SHORTENER",
       "repo": "Adithyenkandasamy/Url_Shortner_HLD",
       "url": null,
-      "description": "A scalable URL shortening service designed with caching, rate limiting and performance considerations.",
+      "description": "A scalable URL shortening service with caching and rate limiting.",
       "primary_language": "Python",
       "technologies": [
         "Python",
@@ -12,26 +12,34 @@
         "PostgreSQL",
         "Redis",
         "Kubernetes"
+      ],
+      "verified_features": [
+        "High-level system architecture",
+        "Redis caching & rate limiting design"
       ]
     },
     {
-      "name": "MessMate",
+      "name": "MESSMATE",
       "repo": null,
       "url": null,
-      "description": "A smart mess management application with authentication, notifications and payment integration.",
+      "description": "A smart mess management application.",
       "primary_language": "TypeScript",
       "technologies": [
         "React Native",
         "Expo",
         "FastAPI",
         "JWT"
+      ],
+      "verified_features": [
+        "JWT-based authentication",
+        "Notifications & payment workflows"
       ]
     },
     {
       "name": "RESQ",
       "repo": "Adithyenkandasamy/RESQ",
       "url": null,
-      "description": "A real-time emergency assistance platform with AI-powered capabilities.",
+      "description": "A real-time emergency assistance platform.",
       "primary_language": "TypeScript",
       "technologies": [
         "FastAPI",
@@ -40,19 +48,27 @@
         "PostgreSQL",
         "Groq",
         "ElevenLabs"
+      ],
+      "verified_features": [
+        "Real-time WebSocket dispatch",
+        "AI voice & triage integration"
       ]
     },
     {
-      "name": "Magizh Innovation",
+      "name": "MAGIZH INNOVATION",
       "repo": null,
       "url": null,
-      "description": "An event management platform with authentication, administration and real-time features.",
+      "description": "An event management platform.",
       "primary_language": "Python",
       "technologies": [
         "FastAPI",
         "React",
         "Supabase",
         "WebSockets"
+      ],
+      "verified_features": [
+        "Admin & participant auth",
+        "Live event updates via WebSockets"
       ]
     }
   ]

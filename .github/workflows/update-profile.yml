@@ -1,12 +1,20 @@
-name: Update Dynamic GitHub Profile Dashboard
+name: Update Dynamic Cyber Terminal Profile
 
 on:
   schedule:
-    # Refresh GitHub stats, languages, projects, and activity every 6 hours
+    # Refresh GitHub statistics, repositories, activity, and visuals every 6 hours
     - cron: "0 */6 * * *"
-    # Daily contribution grid refresh
+    # Daily contribution calendar and snake refresh
     - cron: "0 0 * * *"
+    # Weekly AI Intelligence summary refresh (Monday 02:00 UTC)
+    - cron: "0 2 * * 1"
   workflow_dispatch:
+    inputs:
+      refresh_ai:
+        description: "Force regenerate weekly AI insights"
+        required: false
+        default: "false"
+        type: boolean
   push:
     branches:
       - main
@@ -21,7 +29,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-profile-dashboard
+  group: update-cyber-terminal
   cancel-in-progress: true
 
 jobs:
@@ -44,22 +52,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate contribution snake animation (optional)
-        uses: Platane/snk@v3
-        continue-on-error: true
-        with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            assets/github-contribution-grid-snake-dark.svg?palette=github-dark&color_snake=#00FF66&color_dots=#0B1710,#064B29,#078C45,#00C853,#00FF66
+      - name: Fetch data, generate SVGs, GIFs, AI insights, and README
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'auto' }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event.schedule }}" = "0 2 * * 1" ] || [ "${{ inputs.refresh_ai }}" = "true" ]; then
+            EXTRA_ARGS="--refresh-ai"
+          fi
+          python -m generator.main --no-cache $EXTRA_ARGS
 
-      - name: Generate SVG assets and README.md
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python -m generator.main --no-cache
+      - name: Validate generated SVG, GIF, and README assets
+        run: python preview/validate.py
 
-      - name: Commit and push updated dashboard
+      - name: Commit and push updated assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -68,5 +77,5 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore(profile): sync dynamic dashboard [skip ci]"
+          git commit -m "chore(cyber-os): sync dashboard telemetry [skip ci]"
           git push

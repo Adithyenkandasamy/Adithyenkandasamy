@@ -7,76 +7,94 @@
   "developer": {
     "name": "Adithyen K",
     "handle": "Adithyenkandasamy",
-    "title": "SOFTWARE DEVELOPER",
-    "subtitle": "BACKEND ENGINEER | FULL STACK DEVELOPER",
-    "intro": "Building scalable backend systems, cloud infrastructure, and intelligent full-stack applications.",
-    "status_label": "SYSTEM ONLINE // OPEN TO BUILD",
-    "identities": [
+    "hero_subtitle": "DEVELOPER OPERATING SYSTEM v2027",
+    "role": "Software Developer | Backend Engineer | Full Stack Developer",
+    "roles": [
       "Software Developer",
-      "Backend Developer",
+      "Backend Engineer",
       "Full Stack Developer",
-      "Cloud and DevOps Enthusiast",
-      "Open Source Contributor"
+      "Cloud and DevOps Enthusiast"
     ],
-    "current_focus": [
+    "interests": [
       "Backend Engineering",
       "Distributed Systems",
       "System Design",
       "Cloud Infrastructure",
-      "AI-powered Applications",
-      "Full Stack Development",
-      "Open Source Software"
+      "AI Applications",
+      "Open Source Development"
     ],
     "status": [
+      "SYSTEM ONLINE",
+      "GITHUB CONNECTED",
+      "DEVELOPMENT MODE"
+    ],
+    "operations": [
       "BUILDING",
       "LEARNING",
       "CONTRIBUTING"
     ],
     "tech_stack": {
-      "Programming": ["Python", "JavaScript", "TypeScript", "Java", "C++"],
-      "Frontend": ["React", "Next.js", "HTML", "CSS", "Tailwind CSS"],
-      "Backend": ["FastAPI", "Node.js", "REST APIs", "WebSockets"],
-      "Database": ["PostgreSQL", "MySQL", "MongoDB", "Redis", "Supabase"],
-      "Cloud & DevOps": ["Microsoft Azure", "Docker", "Kubernetes", "GitHub Actions", "Linux", "Git"]
+      "LANGUAGES": ["Python", "JavaScript", "TypeScript", "Java", "C++"],
+      "FRONTEND": ["React", "Next.js", "HTML", "CSS", "Tailwind CSS"],
+      "BACKEND": ["FastAPI", "Node.js", "REST APIs", "WebSockets"],
+      "DATABASE": ["PostgreSQL", "MySQL", "MongoDB", "Redis", "Supabase"],
+      "CLOUD": ["Microsoft Azure", "Linux"],
+      "DEVOPS": ["Docker", "Kubernetes", "GitHub Actions", "Git"]
     },
-    "terminal_checks": [
-      "Backend development",
-      "Cloud exploration",
-      "Open source contribution",
-      "System design"
+    "terminal_commands": [
+      {
+        "cmd": "$ whoami",
+        "out": "adithyen-k // Software & Backend Engineer"
+      },
+      {
+        "cmd": "$ github --status",
+        "out": "mode=scheduled-sync | auth=token-aware | api=REST+GraphQL"
+      },
+      {
+        "cmd": "$ git repositories",
+        "out": "indexing featured systems & public repositories..."
+      },
+      {
+        "cmd": "$ system --analytics",
+        "out": "telemetry calibrated | language bytes & streak matrix loaded"
+      },
+      {
+        "cmd": "$ ./build_future.sh",
+        "out": "[ SIMULATED ] BUILD. BREAK. LEARN. REPEAT."
+      }
     ],
-    "motto": "BUILD. BREAK. LEARN. REPEAT."
+    "motto": "THE TERMINAL IS MY INTERFACE. THE CODE IS MY LANGUAGE."
   },
   "links": {
     "github": "https://github.com/Adithyenkandasamy",
     "linkedin": "https://www.linkedin.com/in/adithyen-k/",
-    "portfolio": "https://portfolio.example.com",
+    "portfolio": "https://your-portfolio-url.example",
     "portfolio_enabled": false
   },
   "theme": {
-    "name": "cyber-terminal-commit-grid",
+    "name": "adithyen-cyber-terminal",
     "colors": {
-      "main_bg": "#050907",
-      "secondary_bg": "#08140D",
-      "card_bg": "#0B1710",
+      "main_bg": "#030805",
+      "secondary_bg": "#07130B",
+      "card_bg": "#0B1910",
       "primary_green": "#00FF66",
-      "secondary_green": "#00A84F",
-      "muted_green": "#397A55",
+      "secondary_green": "#00B84D",
+      "muted_green": "#387A50",
       "primary_text": "#E8F5EC",
-      "secondary_text": "#8AA596",
+      "secondary_text": "#82988A",
+      "cyan_accent": "#00E5FF",
+      "amber_accent": "#FFB000",
       "border": "#173A26"
     },
     "contribution_levels": {
-      "0": "#0B1710",
+      "0": "#0B1910",
       "1": "#064B29",
       "2": "#078C45",
       "3": "#00C853",
       "4": "#00FF66"
     },
     "typography": {
-      "primary": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
-      "secondary": "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace",
-      "terminal": "'Fira Code', 'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
+      "mono": "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
     }
   },
   "contributions": {
@@ -88,26 +106,22 @@
     "include_forks": false,
     "exclude_languages": []
   },
-  "activity": {
-    "max_items": 7
+  "repositories": {
+    "radar_limit": 6
   },
-  "integrations": {
-    "profile_views": {
-      "enabled": true,
-      "url": "https://komarev.com/ghpvc/?username=Adithyenkandasamy&style=flat-square&color=00ff66&label=PROFILE+VIEWS"
-    },
-    "trophy": {
-      "enabled": false,
-      "url": "https://github-profile-trophy.vercel.app/?username=Adithyenkandasamy&theme=matrix&no-frame=true&no-bg=true&margin-w=8&column=6"
-    },
-    "snake": {
-      "enabled": true,
-      "asset_path": "assets/github-contribution-grid-snake-dark.svg"
-    }
+  "activity": {
+    "max_items": 8
+  },
+  "ai": {
+    "provider": "auto",
+    "groq_model": "llama-3.3-70b-versatile",
+    "gemini_model": "gemini-2.5-flash",
+    "weekly_cache_ttl_hours": 168
   },
   "automation": {
     "stats_cron": "0 */6 * * *",
     "contributions_cron": "0 0 * * *",
+    "ai_weekly_cron": "0 2 * * 1",
     "cache_ttl_seconds": 900
   }
 }

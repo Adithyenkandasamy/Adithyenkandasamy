@@ -1,4 +1,4 @@
-"""Orchestrate GitHub data collection, SVG rendering, validation, and README generation."""
+"""Orchestrate GitHub data collection, AI insights, SVG/GIF rendering, validation, and README assembly."""
 
 from __future__ import annotations
 
@@ -8,21 +8,25 @@ from pathlib import Path
 from typing import Any
 
 from generator.activity import collect_activity
+from generator.ai_insights import generate_ai_insights
 from generator.contributions import collect_contributions
 from generator.github_client import GitHubClient
 from generator.languages import collect_languages
-from generator.repositories import collect_projects
-from generator.statistics import collect_statistics
+from generator.profile import collect_profile_telemetry
+from generator.repositories import collect_projects, collect_repository_radar
 from renderer.activity import render_activity
+from renderer.ai_panel import render_ai_insights
+from renderer.analytics import render_analytics
 from renderer.common import validate_svg
 from renderer.contributions import render_contributions
 from renderer.footer import render_footer
+from renderer.gif_engine import render_ai_neural_gif, render_boot_gif, render_snake_gif
 from renderer.hero import render_hero
-from renderer.languages import render_languages
 from renderer.profile import render_profile
-from renderer.projects import render_projects
+from renderer.projects import render_projects, render_repository_radar
 from renderer.social import render_social_button
-from renderer.stats import render_stats
+from renderer.system import render_system
+from renderer.tech_stack import render_tech_stack
 from renderer.terminal import render_terminal
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -40,95 +44,87 @@ def write_svg(path: Path, content: str) -> None:
 
 def build_readme(
     profile_cfg: dict[str, Any],
+    telemetry: dict[str, Any],
+    radar_repos: list[dict[str, Any]],
     projects: list[dict[str, Any]],
-    root_dir: Path,
-    check_external: bool = True,
+    ai_data: dict[str, Any],
 ) -> str:
     links = profile_cfg.get("links") or {}
-    integrations = profile_cfg.get("integrations") or {}
     dev = profile_cfg.get("developer") or {}
     name = dev.get("name") or "Adithyen K"
+    last_sync = telemetry.get("last_updated_utc") or "UTC"
+    ai_mode = ai_data.get("mode") or "DETERMINISTIC FALLBACK"
+
+    radar_links = " &nbsp;·&nbsp; ".join(
+        f'<a href="{r["url"]}"><code>{r["name"]}</code></a>'
+        for r in radar_repos
+        if r.get("url")
+    )
+    proj_links = " &nbsp;·&nbsp; ".join(
+        f'<a href="{p["url"]}"><code>{p["name"]}</code></a>'
+        for p in projects
+        if p.get("url")
+    )
 
     lines: list[str] = [
         '<div align="center">',
         "",
-        f'<img src="assets/hero.svg" width="100%" alt="{name} — Cyber Terminal Header" />',
+        "<!-- 1. ASCII Hero Banner -->",
+        f'<img src="assets/hero.svg" width="100%" alt="{name} — Cyber Terminal Hero" />',
+        "",
+        "<!-- 2. Animated Boot Sequence -->",
+        '<img src="assets/boot.gif" width="100%" alt="Developer OS Boot Sequence" />',
+        "",
+        "<!-- 3. Live System Information -->",
+        '<img src="assets/system.svg" width="100%" alt="System Information Panel" />',
+        "",
+        "<!-- 4. Developer Profile & Current Operations -->",
+        '<img src="assets/profile.svg" width="100%" alt="Developer Profile and Current Operations" />',
+        "",
+        "<!-- 5. AI Intelligence Command Layer -->",
+        '<img src="assets/ai-neural.gif" width="100%" alt="AI Neural &amp; Matrix Stream Animation" />',
+        "",
+        '<img src="assets/ai-insights.svg" width="100%" alt="AI Intelligence Engine Insights" />',
+        "",
+        "<!-- 6. Technology Matrix -->",
+        '<img src="assets/tech-stack.svg" width="100%" alt="Technology Matrix" />',
+        "",
+        "<!-- 7. GitHub Analytics -->",
+        '<img src="assets/analytics.svg" width="100%" alt="GitHub Analytics and Language Distribution" />',
+        "",
+        "<!-- 8. Contribution Matrix & Contribution Snake -->",
+        '<img src="assets/contributions.svg" width="100%" alt="GitHub Contribution Matrix" />',
+        "",
+        '<img src="assets/snake.gif" width="100%" alt="Contribution Matrix Snake Animation" />',
+        "",
+        "<!-- 9. Repository Radar -->",
+        '<img src="assets/repositories.svg" width="100%" alt="Live Repository Radar" />',
         "",
     ]
-
-    # Optional external integrations with strict availability check
-    pv_cfg = integrations.get("profile_views") or {}
-    if pv_cfg.get("enabled") and pv_cfg.get("url"):
-        if not check_external or GitHubClient.check_url_available(pv_cfg["url"], timeout=3):
-            lines.append(
-                f'<img src="{pv_cfg["url"]}" alt="Profile Views" />'
-            )
-            lines.append("")
-
-    lines.extend(
-        [
-            '<img src="assets/profile.svg" width="100%" alt="System Overview &amp; Technical Architecture" />',
-            "",
-            '<img src="assets/stats.svg" width="100%" alt="Live GitHub Statistics" />',
-            "",
-            '<img src="assets/contributions.svg" width="100%" alt="Contribution Matrix" />',
-            "",
-        ]
-    )
-
-    snake_cfg = integrations.get("snake") or {}
-    snake_rel = snake_cfg.get("asset_path") or ""
-    if snake_cfg.get("enabled") and snake_rel and (root_dir / snake_rel).exists():
-        lines.extend(
-            [
-                f'<img src="{snake_rel}" width="100%" alt="Contribution Grid Snake Animation" />',
-                "",
-            ]
-        )
-
-    lines.extend(
-        [
-            '<img src="assets/languages.svg" width="100%" alt="Language Distribution" />',
-            "",
-            '<img src="assets/projects.svg" width="100%" alt="Featured Projects" />',
-            "",
-        ]
-    )
-
-    # Clickable project quick-links for live GitHub repositories
-    live_links = [
-        f'<a href="{p["url"]}"><code>{p["name"]}</code></a>'
-        for p in projects
-        if p.get("url")
-    ]
-    if live_links:
-        lines.append(
-            "<p><strong>Live Repositories:</strong> " + " &nbsp;·&nbsp; ".join(live_links) + "</p>"
-        )
+    if radar_links:
+        lines.append(f"<p><strong>Radar Links:</strong> {radar_links}</p>")
         lines.append("")
 
     lines.extend(
         [
-            '<img src="assets/activity.svg" width="100%" alt="Recent Activity Timeline" />',
+            "<!-- 10. Featured Projects Showcase -->",
+            '<img src="assets/projects.svg" width="100%" alt="Featured Projects ASCII Cards" />',
             "",
         ]
     )
-
-    trophy_cfg = integrations.get("trophy") or {}
-    if trophy_cfg.get("enabled") and trophy_cfg.get("url"):
-        if not check_external or GitHubClient.check_url_available(trophy_cfg["url"], timeout=3):
-            lines.extend(
-                [
-                    f'<img src="{trophy_cfg["url"]}" width="100%" alt="GitHub Trophies" />',
-                    "",
-                ]
-            )
+    if proj_links:
+        lines.append(f"<p><strong>Featured Repositories:</strong> {proj_links}</p>")
+        lines.append("")
 
     lines.extend(
         [
-            '<img src="assets/terminal.svg" width="100%" alt="Developer Terminal Session" />',
+            "<!-- 11. Activity Timeline -->",
+            '<img src="assets/activity.svg" width="100%" alt="Recent GitHub Activity Timeline" />',
             "",
-            "<!-- Social Navigation -->",
+            "<!-- 12. Terminal Console (Simulated) -->",
+            '<img src="assets/terminal.svg" width="100%" alt="Simulated Developer Terminal Console" />',
+            "",
+            "<!-- 13. Social Connections -->",
             '<p align="center">',
         ]
     )
@@ -143,14 +139,17 @@ def build_readme(
         )
     if links.get("portfolio_enabled") and links.get("portfolio"):
         lines.append(
-            f'  &nbsp;\n  <a href="{links["portfolio"]}"><img src="assets/btn_portfolio.svg" alt="Developer Portfolio" /></a>'
+            f'  &nbsp;\n  <a href="{links["portfolio"]}"><img src="assets/btn_portfolio.svg" alt="Portfolio" /></a>'
         )
 
     lines.extend(
         [
             "</p>",
             "",
-            '<img src="assets/footer.svg" width="100%" alt="BUILD BREAK LEARN REPEAT" />',
+            "<!-- 14. ASCII Footer -->",
+            '<img src="assets/footer.svg" width="100%" alt="BUILD BREAK LEARN REPEAT — End of Transmission" />',
+            "",
+            f"<sub>Telemetry mode: scheduled GitHub Actions sync (6h stats / daily contributions / weekly AI insights · {ai_mode}) · Last updated: {last_sync} · Terminal &amp; boot sequences are decorative animations.</sub>",
             "",
             "</div>",
             "",
@@ -159,7 +158,11 @@ def build_readme(
     return "\n".join(lines)
 
 
-def run(use_cache: bool = True, check_external: bool = True) -> None:
+def run(
+    use_cache: bool = True,
+    refresh_ai: bool = False,
+    skip_gifs: bool = False,
+) -> None:
     profile_cfg = load_json(ROOT_DIR / "config" / "profile.json")
     projects_cfg = load_json(ROOT_DIR / "config" / "projects.json")
 
@@ -175,7 +178,7 @@ def run(use_cache: bool = True, check_external: bool = True) -> None:
         use_cache=use_cache,
     )
 
-    print(f"[info] Fetching GitHub profile data for @{username} (token={'yes' if client.has_token else 'no'})")
+    print(f"[info] Syncing GitHub telemetry for @{username} (token={'yes' if client.has_token else 'no'})")
     user = client.get_user(username)
     repos = client.get_all_public_repositories(username)
     raw_contrib = client.get_contributions_graphql(username)
@@ -183,10 +186,11 @@ def run(use_cache: bool = True, check_external: bool = True) -> None:
 
     contrib_cfg = profile_cfg.get("contributions") or {}
     lang_cfg = profile_cfg.get("languages") or {}
+    repo_cfg = profile_cfg.get("repositories") or {}
     act_cfg = profile_cfg.get("activity") or {}
 
     contrib_data = collect_contributions(raw_contrib, max_weeks=int(contrib_cfg.get("weeks", 53)))
-    stats_data = collect_statistics(user, repos, contrib_data)
+    telemetry = collect_profile_telemetry(profile_cfg, user, repos, contrib_data)
     lang_data = collect_languages(
         client,
         repos,
@@ -198,15 +202,34 @@ def run(use_cache: bool = True, check_external: bool = True) -> None:
         client,
         list(projects_cfg.get("featured_projects") or []),
         repos,
+        events=events,
     )
-    activity_data = collect_activity(events, username=username, max_items=int(act_cfg.get("max_items", 7)))
+    radar_repos = collect_repository_radar(
+        repos,
+        project_data,
+        limit=int(repo_cfg.get("radar_limit", 6)),
+    )
+    activity_data = collect_activity(events, username=username, max_items=int(act_cfg.get("max_items", 8)))
+    ai_data = generate_ai_insights(
+        profile_cfg,
+        telemetry,
+        lang_data,
+        contrib_data,
+        radar_repos,
+        activity_data,
+        cache_dir=ROOT_DIR / ".cache" / "ai",
+        force_refresh=refresh_ai,
+    )
 
     assets_dir = ROOT_DIR / "assets"
     write_svg(assets_dir / "hero.svg", render_hero(profile_cfg))
+    write_svg(assets_dir / "system.svg", render_system(profile_cfg, telemetry))
     write_svg(assets_dir / "profile.svg", render_profile(profile_cfg))
-    write_svg(assets_dir / "stats.svg", render_stats(profile_cfg, stats_data))
+    write_svg(assets_dir / "ai-insights.svg", render_ai_insights(profile_cfg, ai_data))
+    write_svg(assets_dir / "tech-stack.svg", render_tech_stack(profile_cfg))
+    write_svg(assets_dir / "analytics.svg", render_analytics(profile_cfg, telemetry, lang_data))
     write_svg(assets_dir / "contributions.svg", render_contributions(profile_cfg, contrib_data))
-    write_svg(assets_dir / "languages.svg", render_languages(profile_cfg, lang_data))
+    write_svg(assets_dir / "repositories.svg", render_repository_radar(profile_cfg, radar_repos))
     write_svg(assets_dir / "projects.svg", render_projects(profile_cfg, project_data))
     write_svg(assets_dir / "activity.svg", render_activity(profile_cfg, activity_data))
     write_svg(assets_dir / "terminal.svg", render_terminal(profile_cfg))
@@ -218,29 +241,40 @@ def run(use_cache: bool = True, check_external: bool = True) -> None:
     )
     write_svg(
         assets_dir / "btn_linkedin.svg",
-        render_social_button(profile_cfg, "LINKEDIN", "in/adithyen-k"),
+        render_social_button(
+            profile_cfg,
+            "LINKEDIN",
+            "in/adithyen-k",
+            accent=(profile_cfg.get("theme") or {}).get("colors", {}).get("cyan_accent"),
+        ),
     )
     if (profile_cfg.get("links") or {}).get("portfolio_enabled"):
         write_svg(
             assets_dir / "btn_portfolio.svg",
-            render_social_button(profile_cfg, "PORTFOLIO", "adithyen.dev"),
+            render_social_button(profile_cfg, "PORTFOLIO", "portfolio"),
         )
 
-    readme_text = build_readme(profile_cfg, project_data, ROOT_DIR, check_external=check_external)
+    if not skip_gifs:
+        render_boot_gif(profile_cfg, assets_dir / "boot.gif")
+        render_snake_gif(profile_cfg, contrib_data, assets_dir / "snake.gif")
+        render_ai_neural_gif(profile_cfg, radar_repos, ai_data, assets_dir / "ai-neural.gif")
+
+    readme_text = build_readme(profile_cfg, telemetry, radar_repos, project_data, ai_data)
     (ROOT_DIR / "README.md").write_text(readme_text, encoding="utf-8")
-    print("[ok] Generated and validated all SVG assets and README.md")
+    print(f"[ok] Generated SVGs, GIFs, AI ({ai_data.get('mode')}), and README.md")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate dynamic GitHub profile dashboard assets and README.md.")
-    parser.add_argument("--no-cache", action="store_true", help="Bypass local API disk cache.")
-    parser.add_argument(
-        "--skip-external-checks",
-        action="store_true",
-        help="Skip probing optional third-party badge services.",
-    )
+    parser = argparse.ArgumentParser(description="Generate ADITHYEN CYBER TERMINAL profile dashboard.")
+    parser.add_argument("--no-cache", action="store_true", help="Bypass GitHub API disk cache.")
+    parser.add_argument("--refresh-ai", action="store_true", help="Force refresh weekly AI insights.")
+    parser.add_argument("--skip-gifs", action="store_true", help="Skip regenerating GIF assets.")
     args = parser.parse_args()
-    run(use_cache=not args.no_cache, check_external=not args.skip_external_checks)
+    run(
+        use_cache=not args.no_cache,
+        refresh_ai=args.refresh_ai,
+        skip_gifs=args.skip_gifs,
+    )
 
 
 if __name__ == "__main__":
