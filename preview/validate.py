@@ -1,7 +1,8 @@
-"""Validate generated SVG, GIF, README asset references, and secret hygiene."""
+"""Validate all SVGs, animated GIFs, incremental datasets, README markers, and secret hygiene."""
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,66 +21,76 @@ SECRET_PATTERNS = (
 
 
 def main() -> None:
-    assets_dir = ROOT_DIR / "assets"
-    svgs = sorted(assets_dir.glob("*.svg"))
-    gifs = sorted(assets_dir.glob("*.gif"))
+    expected_data = [
+        "profile.json",
+        "repositories.json",
+        "activity.json",
+        "languages.json",
+        "weekly_summary.json",
+    ]
+    for name in expected_data:
+        p = ROOT_DIR / "data" / name
+        if not p.exists():
+            raise AssertionError(f"Missing dataset file: data/{name}")
+        json.loads(p.read_text(encoding="utf-8"))
+
+    expected_stickers = {
+        "anime-dev-hero.png",
+        "ai-companion-bot.png",
+        "workspace-rocket.png",
+        "builder-mascot-stamp.png",
+    }
+    found_stickers = {p.name for p in (ROOT_DIR / "assets" / "stickers").glob("*.png")}
+    if expected_stickers - found_stickers:
+        raise AssertionError(f"Missing stickers: {sorted(expected_stickers - found_stickers)}")
+
+    expected_gifs = {"playground-hero.gif", "ai-companion.gif", "sticker-showcase.gif"}
+    gif_paths = list((ROOT_DIR / "assets" / "animations").glob("*.gif"))
+    if expected_gifs - {p.name for p in gif_paths}:
+        raise AssertionError(f"Missing GIFs: {sorted(expected_gifs - {p.name for p in gif_paths})}")
+    for gp in gif_paths:
+        validate_gif(gp)
 
     expected_svgs = {
-        "hero.svg",
-        "system.svg",
-        "profile.svg",
-        "ai-insights.svg",
-        "tech-stack.svg",
-        "analytics.svg",
+        "profile-stats.svg",
+        "languages.svg",
         "contributions.svg",
-        "repositories.svg",
         "projects.svg",
         "activity.svg",
-        "terminal.svg",
-        "footer.svg",
+        "weekly-ai.svg",
+        "btn_portfolio.svg",
         "btn_github.svg",
         "btn_linkedin.svg",
+        "footer.svg",
     }
-    expected_gifs = {"boot.gif", "snake.gif", "ai-neural.gif"}
-
-    found_svgs = {p.name for p in svgs}
-    found_gifs = {p.name for p in gifs}
-
-    missing_svgs = expected_svgs - found_svgs
-    missing_gifs = expected_gifs - found_gifs
-    if missing_svgs:
-        raise AssertionError(f"Missing SVGs: {sorted(missing_svgs)}")
-    if missing_gifs:
-        raise AssertionError(f"Missing GIFs: {sorted(missing_gifs)}")
-
-    for svg_path in svgs:
-        text = svg_path.read_text(encoding="utf-8")
-        validate_svg(text, label=svg_path.name)
+    svg_paths = list((ROOT_DIR / "assets" / "visualizations").glob("*.svg"))
+    if expected_svgs - {p.name for p in svg_paths}:
+        raise AssertionError(f"Missing SVGs: {sorted(expected_svgs - {p.name for p in svg_paths})}")
+    for sp in svg_paths:
+        content = sp.read_text(encoding="utf-8")
+        validate_svg(content, label=sp.name)
         for pat in SECRET_PATTERNS:
-            if pat.search(text):
-                raise AssertionError(f"Potential secret leaked in {svg_path.name}")
+            if pat.search(content):
+                raise AssertionError(f"Secret pattern detected in {sp}")
 
-    for gif_path in gifs:
-        validate_gif(gif_path)
-
-    readme_path = ROOT_DIR / "README.md"
-    readme_text = readme_path.read_text(encoding="utf-8")
+    readme_text = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
+    for marker in ("PROFILE", "LANGUAGES", "CONTRIBUTIONS", "PROJECTS", "WEEKLY_AI", "ACTIVITY"):
+        if f"<!-- {marker}:START -->" not in readme_text or f"<!-- {marker}:END -->" not in readme_text:
+            raise AssertionError(f"Missing README marker pair for {marker}")
     for pat in SECRET_PATTERNS:
         if pat.search(readme_text):
-            raise AssertionError("Potential secret leaked in README.md")
+            raise AssertionError("Secret pattern detected in README.md")
 
-    # Verify every local assets/... reference in README.md exists on disk
     refs = re.findall(r'src="(assets/[^"]+)"', readme_text)
     if not refs:
-        raise AssertionError("No local asset references found in README.md")
+        raise AssertionError("No asset src references found in README.md")
     for rel in refs:
-        target = ROOT_DIR / rel
-        if not target.exists():
+        if not (ROOT_DIR / rel).exists():
             raise AssertionError(f"Broken README asset reference: {rel}")
 
     print(
-        f"[ok] Validated {len(svgs)} SVGs, {len(gifs)} animated GIFs, "
-        f"and {len(refs)} README asset links with zero secret leaks."
+        f"[ok] Validated {len(expected_data)} datasets, {len(found_stickers)} stickers, "
+        f"{len(gif_paths)} GIFs, {len(svg_paths)} SVGs, and {len(refs)} README links."
     )
 
 

@@ -1,1 +1,1 @@
-"""SVG rendering engine for the cyber-terminal GitHub profile dashboard."""
+"""ADITHYEN® Digital Playground editorial SVG and GIF rendering package."""

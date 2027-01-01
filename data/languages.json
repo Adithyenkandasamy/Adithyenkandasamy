@@ -1,0 +1,38 @@
+{
+  "available": true,
+  "total_bytes": 13105013,
+  "repo_count": 125,
+  "languages": [
+    {
+      "name": "Python",
+      "bytes": 5951471,
+      "percent": 45.4
+    },
+    {
+      "name": "TypeScript",
+      "bytes": 4132695,
+      "percent": 31.5
+    },
+    {
+      "name": "Dart",
+      "bytes": 996134,
+      "percent": 7.6
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 930993,
+      "percent": 7.1
+    },
+    {
+      "name": "Jupyter Notebook",
+      "bytes": 379158,
+      "percent": 2.9
+    },
+    {
+      "name": "Other",
+      "bytes": 714562,
+      "percent": 5.5
+    }
+  ],
+  "synced_at": "2027-01-01 18:03 UTC"
+}

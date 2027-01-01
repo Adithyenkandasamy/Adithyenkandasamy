@@ -1,0 +1,65 @@
+name: GitHub Data Sync
+
+on:
+  schedule:
+    # Periodic GitHub telemetry sync (note: GitHub Actions cron may experience slight delays)
+    - cron: "0 */6 * * *"
+  repository_dispatch:
+    types: [github-data-sync]
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "config/**"
+      - "generator/**"
+      - "renderer/**"
+      - "requirements.txt"
+      - ".github/workflows/github-data-sync.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: adithyen-github-data-sync
+  cancel-in-progress: true
+
+jobs:
+  sync-github-data:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run incremental GitHub Data Sync (no AI calls)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m generator.sync_github --no-cache
+
+      - name: Validate generated SVG and GIF assets
+        run: python preview/validate.py
+
+      - name: Commit and push only changed files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/profile.json data/repositories.json data/activity.json data/languages.json assets/ README.md
+          if git diff --cached --quiet; then
+            echo "No dataset or visualization changes detected."
+            exit 0
+          fi
+          git commit -m "chore(sync): incremental GitHub telemetry update [skip ci]"
+          git push

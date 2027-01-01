@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="118" viewBox="0 0 900 118" role="img" aria-label="ADITHYEN® Digital Playground Footer">
+  <title>ADITHYEN® Digital Playground Footer</title>
+  <rect x="0" y="0" width="900" height="118" rx="16" fill="#F5F0E8" />
+  <rect x="16" y="14" width="868" height="90" rx="14" fill="#FFFDF8" stroke="#DDD5C7" stroke-width="1.2" />
+  <rect x="412" y="7" width="76" height="14" rx="2" fill="#F5DB79" opacity="0.72" transform="rotate(2 450 14)" />
+  <circle cx="46" cy="59" r="6" fill="#4B69F0" />
+  <circle cx="66" cy="59" r="6" fill="#ED665B" />
+  <text x="450.0" y="54" text-anchor="middle" fill="#202020" font-family="&#x27;Space Grotesk&#x27;, &#x27;Inter&#x27;, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" letter-spacing="0.4">ADITHYEN® — BUILT WITH CURIOSITY &amp; CRAFT.</text>
+  <text x="450.0" y="78" text-anchor="middle" fill="#77736D" font-family="&#x27;JetBrains Mono&#x27;, &#x27;SFMono-Regular&#x27;, Consolas, &#x27;Liberation Mono&#x27;, Menlo, monospace" font-size="10.5">PORTFOLIO EXTENSION · INCREMENTAL GITHUB DATA SYNC + WEEKLY AI DISPATCH</text>
+  <circle cx="834" cy="59" r="6" fill="#F5DB79" />
+  <circle cx="854" cy="59" r="6" fill="#4B69F0" />
+</svg>

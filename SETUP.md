@@ -1,67 +1,59 @@
-# ADITHYEN CYBER TERMINAL — Setup & Deployment Guide
+# ADITHYEN® — The Digital Playground (Setup & Architecture Guide)
 
-This repository generates an AI-powered ASCII cyberpunk GitHub profile operating system (`README.md` + `assets/*.svg` + `assets/*.gif`) backed by live GitHub REST and GraphQL telemetry.
-
----
-
-## 1. Create the GitHub Profile Repository
-
-1. Create a public GitHub repository named **`Adithyenkandasamy/Adithyenkandasamy`** (matching your GitHub username).
-2. Push this codebase to the `main` branch.
-3. GitHub automatically displays `README.md` at the top of your profile.
+This repository turns your GitHub profile into an editorial extension of [adhii-webpage.vercel.app](https://adhii-webpage.vercel.app), combining warm paper cards, custom anime-inspired stickers, looping studio animations, incremental GitHub data syncs, and a once-weekly AI developer dispatch.
 
 ---
 
-## 2. Configuration (`config/profile.json` & `config/projects.json`)
+## 1. Architecture Overview
 
-- **Developer Identity, Theme & AI Settings**: Edit [`config/profile.json`](config/profile.json)
-  - `github.username`: GitHub account to query
-  - `developer.tech_stack`: Dynamic technology groups (`LANGUAGES`, `FRONTEND`, `BACKEND`, `DATABASE`, `CLOUD`, `DEVOPS`)
-  - `ai.provider`: `auto`, `groq`, `gemini`, or `none`
-  - `links.portfolio` / `links.portfolio_enabled`: Enable once your live portfolio URL is ready
-- **Featured Projects**: Edit [`config/projects.json`](config/projects.json)
-  - Set `"repo": "owner/name"` for public GitHub repositories to enrich them with live stars, forks, language, push timestamps, and URLs.
-  - Leave `"repo": null` for private or unpublished projects without inventing URLs.
+### Incremental Data Store (`data/`)
+Every dataset is stored independently and compared by content hash (ignoring volatile `synced_at` timestamps):
+- `data/profile.json` — user profile, repos, stars, forks, followers, 53-week contribution calendar
+- `data/repositories.json` — featured builds & recently updated repositories
+- `data/languages.json` — byte-accurate language distribution
+- `data/activity.json` — recent public GitHub events
+- `data/weekly_summary.json` — weekly AI developer report
 
----
-
-## 3. Environment Variables & AI Providers
-
-Copy [`.env.example`](.env.example) to `.env` for local runs (never commit `.env`):
-
-```bash
-cp .env.example .env
-```
-
-- **`GITHUB_TOKEN`**: Required locally for the GraphQL 53-week contribution calendar and bulk language byte counts. Automatically supplied by GitHub Actions; locally falls back to `gh auth token` if `gh` is logged in.
-- **`GROQ_API_KEY` / `GEMINI_API_KEY`**: Optional LLM provider keys used by [`generator/ai_insights.py`](generator/ai_insights.py).
-  - `AI_PROVIDER=auto` selects Groq if `GROQ_API_KEY` is set, otherwise Gemini if `GEMINI_API_KEY` is set, otherwise **Deterministic Fallback** (zero external AI calls, purely factual GitHub telemetry summary).
-  - Weekly insights are cached for 168 hours in `.cache/ai/weekly_insights.json` unless `--refresh-ai` or `AI_REFRESH=true` is set.
+Only changed datasets trigger regeneration of their corresponding SVG in `assets/visualizations/` and marker replacement inside `README.md` (`<!-- PROFILE:START -->`, `<!-- LANGUAGES:START -->`, `<!-- CONTRIBUTIONS:START -->`, `<!-- PROJECTS:START -->`, `<!-- WEEKLY_AI:START -->`, `<!-- ACTIVITY:START -->`). Manual text outside markers is always preserved.
 
 ---
 
-## 4. Run Locally & Validate
+## 2. Two Independent Workflows
+
+1. **GitHub Data Sync** ([`.github/workflows/github-data-sync.yml`](.github/workflows/github-data-sync.yml))
+   - Runs every 6 hours, on `repository_dispatch` (`github-data-sync`), manual dispatch, or generator/config pushes.
+   - Updates `profile`, `repositories`, `languages`, and `activity` **without** invoking AI.
+2. **Weekly AI Report** ([`.github/workflows/weekly-ai-report.yml`](.github/workflows/weekly-ai-report.yml))
+   - Runs once per week (Mondays 03:00 UTC), on `repository_dispatch` (`weekly-ai-report`), or manual dispatch.
+   - Summarizes the last 7 days of real commits and repository updates via Groq or Gemini (`GROQ_API_KEY` / `GEMINI_API_KEY`).
+   - If the AI provider fails, preserves the prior valid `data/weekly_summary.json` and logs failure metadata without overwriting valid README content.
+
+---
+
+## 3. Running Locally
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Optional: export GitHub token from gh CLI
+# GitHub token (for GraphQL contribution calendar & bulk language stats)
 export GITHUB_TOKEN="$(gh auth token)"
 
-# Generate all SVGs, animated GIFs, AI insights, and README.md
-python3 -m generator.main
+# 1. Incremental GitHub Data Sync
+python3 -m generator.sync_github
 
-# Force fresh API calls & regenerate weekly AI insights
-python3 -m generator.main --no-cache --refresh-ai
+# 2. Weekly AI Summary (optional: set GROQ_API_KEY or GEMINI_API_KEY first)
+python3 -m generator.weekly_ai
 
-# Validate all SVGs, GIFs, README asset links, and secret hygiene
+# 3. Validate datasets, stickers, GIFs, SVGs, markers, and secret hygiene
 python3 preview/validate.py
+
+# 4. Run automated tests
+python3 -m unittest discover -s tests -v
 ```
 
 ### Local Visual Preview
-
 ```bash
 python3 -m http.server 8080
 # Open http://localhost:8080/preview/index.html
@@ -69,35 +61,10 @@ python3 -m http.server 8080
 
 ---
 
-## 5. GitHub Actions Automation
-
-The workflow at [`.github/workflows/update-profile.yml`](.github/workflows/update-profile.yml) runs:
-- **Every 6 hours** (`0 */6 * * *`) — profile stats, languages, repository radar, activity, visuals
-- **Daily (`0 0 * * *`)** — contribution heatmap & `assets/snake.gif`
-- **Weekly (`0 2 * * 1`)** — refreshes AI insights (`--refresh-ai`)
-- **Manually (`workflow_dispatch`)** — optional `refresh_ai` toggle
-- **On push to `main`** when `config/**`, `generator/**`, `renderer/**`, `requirements.txt`, or the workflow changes
-
-### Repository Secrets & Permissions
+## 4. GitHub Repository Setup
 
 1. **Settings → Actions → General → Workflow permissions**: Enable **Read and write permissions**.
-2. **(Optional) Settings → Secrets and variables → Actions**:
-   - Add `GROQ_API_KEY` or `GEMINI_API_KEY` as Repository Secrets for LLM-generated weekly insights.
-   - Optionally set `AI_PROVIDER` (`auto`, `groq`, `gemini`, `none`) as a Repository Variable.
-   - If neither AI key is configured, the workflow cleanly uses the deterministic fallback without failing.
-
----
-
-## 6. Real-Time vs. Scheduled vs. Decorative Elements
-
-- **Scheduled Live Data (6h / Daily)**: Public repos, stars, forks, followers, language bytes, recent events, contribution calendar, `snake.gif` path, and `Last updated` UTC timestamps.
-- **Weekly Scheduled Data**: AI developer insights & weekly summary (`ai-insights.svg`).
-- **Decorative / Simulated Animations**: `boot.gif`, `ai-neural.gif`, and `terminal.svg` simulated commands (`[ SIMULATED // DECORATIVE ]`).
-
----
-
-## 7. Troubleshooting
-
-- **Missing Contribution Calendar / Snake shows `AWAITING GITHUB_TOKEN`**: Ensure `GITHUB_TOKEN` is exported locally (`gh auth token`) or Actions permissions are enabled.
-- **AI panel shows `DETERMINISTIC FALLBACK`**: Either no `GROQ_API_KEY` / `GEMINI_API_KEY` is configured or the provider returned a transient error; the dashboard falls back safely without exposing keys or failing the build.
-- **Validation failure**: Run `python3 preview/validate.py` to inspect exact XML, GIF frame count, broken link, or secret scan errors.
+2. **Settings → Secrets and variables → Actions**:
+   - Add `GROQ_API_KEY` or `GEMINI_API_KEY` under **Repository secrets**.
+   - Optionally set `AI_PROVIDER` (`auto`, `groq`, `gemini`, `none`) under **Repository variables**.
+3. Run both workflows manually once from the **Actions** tab to verify live syncs on GitHub.

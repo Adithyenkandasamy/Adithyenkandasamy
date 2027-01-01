@@ -1,0 +1,206 @@
+{
+  "featured_projects": [
+    {
+      "name": "RESQ",
+      "repo": "Adithyenkandasamy/RESQ",
+      "url": "https://github.com/Adithyenkandasamy/RESQ",
+      "accent": "coral",
+      "sticker": "workspace-rocket.png",
+      "description": "Real-time emergency coordination platform linking response crews, hospitals, and dispatchers.",
+      "primary_language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-26",
+      "technologies": [
+        "FastAPI",
+        "React",
+        "Socket.IO",
+        "PostgreSQL",
+        "Groq"
+      ],
+      "verified_features": [
+        "Concurrency-safe hospital bed reservations",
+        "Socket.IO live tracking & AI handover notes"
+      ],
+      "architecture_nodes": [
+        "Crew Dispatch",
+        "Socket.IO",
+        "Hospital Match",
+        "Postgres"
+      ],
+      "is_live": true
+    },
+    {
+      "name": "URL Shortener",
+      "repo": "Adithyenkandasamy/Url_Shortner_HLD",
+      "url": "https://github.com/Adithyenkandasamy/Url_Shortner_HLD",
+      "accent": "cobalt",
+      "sticker": "anime-dev-hero.png",
+      "description": "Asynchronous, horizontally scalable URL shortener engineered for high-throughput redirects.",
+      "primary_language": "Python",
+      "stars": 0,
+      "forks": 1,
+      "updated_at": "2026-12-10",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Kubernetes"
+      ],
+      "verified_features": [
+        "Redis read-through caching & rate limiting",
+        "Kubernetes-ready stateless API tier"
+      ],
+      "architecture_nodes": [
+        "Client",
+        "Rate Limit",
+        "Redis Cache",
+        "FastAPI"
+      ],
+      "is_live": true
+    },
+    {
+      "name": "OneForAll AI",
+      "repo": "Adithyenkandasamy/OneForAll",
+      "url": "https://github.com/Adithyenkandasamy/OneForAll",
+      "accent": "orange",
+      "sticker": "ai-companion-bot.png",
+      "description": "AI inventory intelligence backend turning structured spreadsheets into a multi-tenant assistant.",
+      "primary_language": "Python",
+      "stars": 0,
+      "forks": 1,
+      "updated_at": "2026-08-14",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "AI Agents",
+        "REST APIs"
+      ],
+      "verified_features": [
+        "Multi-tenant inventory query endpoints",
+        "Structured spreadsheet ingestion pipeline"
+      ],
+      "architecture_nodes": [
+        "Sheets Sync",
+        "FastAPI",
+        "AI Query",
+        "Insights"
+      ],
+      "is_live": true
+    },
+    {
+      "name": "Social Media HLD",
+      "repo": "Adithyenkandasamy/Social_Media_Platform_HLD",
+      "url": "https://github.com/Adithyenkandasamy/Social_Media_Platform_HLD",
+      "accent": "sage",
+      "sticker": "builder-mascot-stamp.png",
+      "description": "Modular-monolith developer social platform built to explore feed fan-out and caching patterns.",
+      "primary_language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-12",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "Next.js",
+        "Redis",
+        "PostgreSQL"
+      ],
+      "verified_features": [
+        "Modular service boundaries & feed caching",
+        "Typed API contracts & scalable schemas"
+      ],
+      "architecture_nodes": [
+        "Next.js UI",
+        "FastAPI",
+        "Redis Feed",
+        "Postgres"
+      ],
+      "is_live": true
+    }
+  ],
+  "recent_repositories": [
+    {
+      "name": "Adithyenkandasamy",
+      "full_name": "Adithyenkandasamy/Adithyenkandasamy",
+      "description": "",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2027-01-01",
+      "url": "https://github.com/Adithyenkandasamy/Adithyenkandasamy"
+    },
+    {
+      "name": "10th-Social-Science",
+      "full_name": "Adithyenkandasamy/10th-Social-Science",
+      "description": "",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2027-01-01",
+      "url": "https://github.com/Adithyenkandasamy/10th-Social-Science"
+    },
+    {
+      "name": "Chatting_APP_HLD",
+      "full_name": "Adithyenkandasamy/Chatting_APP_HLD",
+      "description": "",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-28",
+      "url": "https://github.com/Adithyenkandasamy/Chatting_APP_HLD"
+    },
+    {
+      "name": "3D-portfolio",
+      "full_name": "Adithyenkandasamy/3D-portfolio",
+      "description": "",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-28",
+      "url": "https://github.com/Adithyenkandasamy/3D-portfolio"
+    },
+    {
+      "name": "RESQ",
+      "full_name": "Adithyenkandasamy/RESQ",
+      "description": "",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-26",
+      "url": "https://github.com/Adithyenkandasamy/RESQ"
+    },
+    {
+      "name": "Movie_Ticket_Booking_System_LLD",
+      "full_name": "Adithyenkandasamy/Movie_Ticket_Booking_System_LLD",
+      "description": "",
+      "language": "Java",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-25",
+      "url": "https://github.com/Adithyenkandasamy/Movie_Ticket_Booking_System_LLD"
+    },
+    {
+      "name": "GenAi-Project",
+      "full_name": "Adithyenkandasamy/GenAi-Project",
+      "description": "",
+      "language": "Multi",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-24",
+      "url": "https://github.com/Adithyenkandasamy/GenAi-Project"
+    },
+    {
+      "name": "Template-TodoApp-Azure-SingleServer-Deployment",
+      "full_name": "Adithyenkandasamy/Template-TodoApp-Azure-SingleServer-Deployment",
+      "description": "",
+      "language": "Python",
+      "stars": 0,
+      "forks": 0,
+      "updated_at": "2026-12-23",
+      "url": "https://github.com/Adithyenkandasamy/Template-TodoApp-Azure-SingleServer-Deployment"
+    }
+  ],
+  "synced_at": "2027-01-01 18:03 UTC"
+}

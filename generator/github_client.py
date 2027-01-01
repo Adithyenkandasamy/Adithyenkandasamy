@@ -1,4 +1,4 @@
-"""GitHub REST and GraphQL API client with retries, disk caching, and rate-limit safety."""
+"""GitHub REST and GraphQL API client with retries, caching, and rate-limit awareness."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ import requests
 
 
 class GitHubClient:
-    """Resilient GitHub API client supporting REST, GraphQL, retries, caching, and rate-limit safety."""
+    """Resilient GitHub API client supporting REST, GraphQL, retries, and disk caching."""
 
     def __init__(
         self,
@@ -38,13 +38,12 @@ class GitHubClient:
         self.session.headers.update(
             {
                 "Accept": "application/vnd.github+json",
-                "User-Agent": "adithyen-cyber-terminal/2.0",
+                "User-Agent": "adithyen-digital-playground/1.0",
                 "X-GitHub-Api-Version": "2022-11-28",
             }
         )
         if self.token:
             self.session.headers["Authorization"] = f"Bearer {self.token}"
-
         if self.use_cache:
             self.cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -62,10 +61,8 @@ class GitHubClient:
                 timeout=3,
                 check=False,
             )
-            if proc.returncode == 0:
-                tok = proc.stdout.strip()
-                if tok:
-                    return tok
+            if proc.returncode == 0 and proc.stdout.strip():
+                return proc.stdout.strip()
         except (OSError, subprocess.SubprocessError):
             pass
         return None
@@ -95,9 +92,8 @@ class GitHubClient:
     def _write_cache(self, key: str, data: Any) -> None:
         if not self.use_cache:
             return
-        path = self._cache_path(key)
         try:
-            path.write_text(
+            self._cache_path(key).write_text(
                 json.dumps({"cached_at": time.time(), "data": data}),
                 encoding="utf-8",
             )
@@ -117,18 +113,15 @@ class GitHubClient:
 
             remaining = resp.headers.get("X-RateLimit-Remaining")
             if remaining is not None and remaining.isdigit() and int(remaining) < 5:
-                print(f"[warn] GitHub API rate limit nearly exhausted (remaining={remaining}).")
+                print(f"[warn] GitHub API rate limit low (remaining={remaining}).")
 
             if resp.status_code in (500, 502, 503, 504) and attempt < self.max_retries:
                 time.sleep(0.8 * (attempt + 1))
                 continue
             if resp.status_code in (403, 429):
-                print(f"[warn] GitHub API rate limit/permission response ({resp.status_code}) for {url}")
+                print(f"[warn] GitHub API rate limit/permission ({resp.status_code}) for {url}")
                 return None
-            if resp.status_code == 404:
-                return None
-            if not resp.ok:
-                print(f"[warn] GitHub API HTTP {resp.status_code} for {url}")
+            if resp.status_code == 404 or not resp.ok:
                 return None
 
             try:
@@ -166,11 +159,8 @@ class GitHubClient:
         )
         if not isinstance(data, dict):
             return None
-        if data.get("errors"):
-            msgs = "; ".join(err.get("message", "unknown") for err in data["errors"])
-            print(f"[warn] GraphQL error: {msgs}")
-            if not data.get("data"):
-                return None
+        if data.get("errors") and not data.get("data"):
+            return None
         self._write_cache(cache_key, data)
         return data
 
@@ -186,7 +176,7 @@ class GitHubClient:
         data = self.get_rest(f"/repos/{full_name}/languages")
         return data if isinstance(data, dict) else {}
 
-    def get_public_events(self, username: str, per_page: int = 30) -> list[dict[str, Any]]:
+    def get_public_events(self, username: str, per_page: int = 40) -> list[dict[str, Any]]:
         data = self.get_rest(
             f"/users/{username}/events/public",
             params={"per_page": min(max(per_page, 1), 100)},
@@ -242,10 +232,7 @@ class GitHubClient:
               ownerAffiliations: OWNER,
               orderBy: {field: PUSHED_AT, direction: DESC}
             ) {
-              pageInfo {
-                hasNextPage
-                endCursor
-              }
+              pageInfo { hasNextPage endCursor }
               nodes {
                 name
                 nameWithOwner
@@ -256,16 +243,9 @@ class GitHubClient:
                 isFork
                 updatedAt
                 pushedAt
-                primaryLanguage {
-                  name
-                }
+                primaryLanguage { name }
                 languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
-                  edges {
-                    size
-                    node {
-                      name
-                    }
-                  }
+                  edges { size node { name } }
                 }
               }
             }
@@ -288,7 +268,6 @@ class GitHubClient:
                     size = int(edge.get("size") or 0)
                     if lang_name and size > 0:
                         lang_map[lang_name] = size
-                primary = ((node.get("primaryLanguage") or {}).get("name")) or None
                 collected.append(
                     {
                         "name": node.get("name"),
@@ -298,7 +277,7 @@ class GitHubClient:
                         "stars": int(node.get("stargazerCount") or 0),
                         "forks": int(node.get("forkCount") or 0),
                         "is_fork": bool(node.get("isFork")),
-                        "primary_language": primary,
+                        "primary_language": ((node.get("primaryLanguage") or {}).get("name")) or None,
                         "updated_at": node.get("updatedAt"),
                         "pushed_at": node.get("pushedAt"),
                         "languages": lang_map,
@@ -319,7 +298,6 @@ class GitHubClient:
               totalPullRequestContributions
               totalIssueContributions
               totalPullRequestReviewContributions
-              restrictedContributionsCount
               contributionCalendar {
                 totalContributions
                 weeks {
