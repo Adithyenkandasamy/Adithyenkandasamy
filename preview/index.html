@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adithyen K — GitHub Profile Dashboard Preview</title>
+  <style>
+    :root {
+      --gh-bg: #0d1117;
+      --gh-border: #30363d;
+      --gh-text: #e6edf3;
+      --gh-muted: #8b949e;
+      --neon: #00FF66;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--gh-bg);
+      color: var(--gh-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    }
+    .toolbar {
+      max-width: 920px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: #08140D;
+      border: 1px solid #173A26;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .toolbar button {
+      background: #0B1710;
+      color: var(--neon);
+      border: 1px solid #173A26;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .toolbar button.active {
+      background: #064B29;
+      border-color: var(--neon);
+    }
+    .readme-frame {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px;
+      background: var(--gh-bg);
+      border: 1px solid var(--gh-border);
+      border-radius: 8px;
+      transition: max-width 0.2s ease;
+    }
+    .readme-frame.mobile {
+      max-width: 390px;
+      padding: 14px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .stack img.panel {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .repo-links {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: var(--gh-muted);
+      text-align: center;
+    }
+    .repo-links a {
+      color: #00FF66;
+      text-decoration: none;
+    }
+    .repo-links a:hover {
+      text-decoration: underline;
+    }
+    .social-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .social-row img {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <span>PREVIEW // GitHub README Dark Mode Container</span>
+    <div>
+      <button id="btn-desktop" class="active" onclick="setMode('desktop')">Desktop (920px)</button>
+      <button id="btn-mobile" onclick="setMode('mobile')">Mobile (390px)</button>
+    </div>
+  </div>
+
+  <main id="frame" class="readme-frame">
+    <div class="stack">
+      <img class="panel" src="../assets/hero.svg" alt="Hero" />
+      <img class="panel" src="../assets/profile.svg" alt="System Overview" />
+      <img class="panel" src="../assets/stats.svg" alt="Live GitHub Statistics" />
+      <img class="panel" src="../assets/contributions.svg" alt="Contribution Matrix" />
+      <img class="panel" src="../assets/languages.svg" alt="Language Distribution" />
+      <img class="panel" src="../assets/projects.svg" alt="Featured Projects" />
+      <div class="repo-links">
+        <strong>Live Repositories:</strong>
+        <a href="https://github.com/Adithyenkandasamy/Url_Shortner_HLD">URL Shortener</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/Adithyenkandasamy/RESQ">RESQ</a>
+      </div>
+      <img class="panel" src="../assets/activity.svg" alt="Activity Timeline" />
+      <img class="panel" src="../assets/terminal.svg" alt="Terminal" />
+      <div class="social-row">
+        <a href="https://github.com/Adithyenkandasamy"><img src="../assets/btn_github.svg" alt="GitHub" /></a>
+        <a href="https://www.linkedin.com/in/adithyen-k/"><img src="../assets/btn_linkedin.svg" alt="LinkedIn" /></a>
+      </div>
+      <img class="panel" src="../assets/footer.svg" alt="Footer" />
+    </div>
+  </main>
+
+  <script>
+    function setMode(mode) {
+      const frame = document.getElementById('frame');
+      const d = document.getElementById('btn-desktop');
+      const m = document.getElementById('btn-mobile');
+      if (mode === 'mobile') {
+        frame.classList.add('mobile');
+        m.classList.add('active');
+        d.classList.remove('active');
+      } else {
+        frame.classList.remove('mobile');
+        d.classList.add('active');
+        m.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>

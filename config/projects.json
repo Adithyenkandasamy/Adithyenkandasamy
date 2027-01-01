@@ -1,0 +1,59 @@
+{
+  "featured_projects": [
+    {
+      "name": "URL Shortener",
+      "repo": "Adithyenkandasamy/Url_Shortner_HLD",
+      "url": null,
+      "description": "A scalable URL shortening service designed with caching, rate limiting and performance considerations.",
+      "primary_language": "Python",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "Kubernetes"
+      ]
+    },
+    {
+      "name": "MessMate",
+      "repo": null,
+      "url": null,
+      "description": "A smart mess management application with authentication, notifications and payment integration.",
+      "primary_language": "TypeScript",
+      "technologies": [
+        "React Native",
+        "Expo",
+        "FastAPI",
+        "JWT"
+      ]
+    },
+    {
+      "name": "RESQ",
+      "repo": "Adithyenkandasamy/RESQ",
+      "url": null,
+      "description": "A real-time emergency assistance platform with AI-powered capabilities.",
+      "primary_language": "TypeScript",
+      "technologies": [
+        "FastAPI",
+        "React",
+        "Socket.IO",
+        "PostgreSQL",
+        "Groq",
+        "ElevenLabs"
+      ]
+    },
+    {
+      "name": "Magizh Innovation",
+      "repo": null,
+      "url": null,
+      "description": "An event management platform with authentication, administration and real-time features.",
+      "primary_language": "Python",
+      "technologies": [
+        "FastAPI",
+        "React",
+        "Supabase",
+        "WebSockets"
+      ]
+    }
+  ]
+}
