@@ -1,4 +1,4 @@
-"""Shared editorial design primitives, sticker embedding, and strict SVG/GIF validators."""
+"""Shared editorial magazine helpers, sticker embedding, and strict SVG/GIF validators."""
 
 from __future__ import annotations
 
@@ -56,8 +56,7 @@ def get_fonts(profile_cfg: dict[str, Any]) -> dict[str, str]:
     return dict((profile_cfg.get("theme") or {}).get("typography") or {})
 
 
-def sticker_data_uri(sticker_path: Path, max_dim: int = 84) -> str | None:
-    """Resize a transparent PNG sticker and return an embedded PNG data URI for GitHub-safe SVG."""
+def sticker_data_uri(sticker_path: Path, max_dim: int = 110) -> str | None:
     if not sticker_path.exists():
         return None
     try:
@@ -72,69 +71,28 @@ def sticker_data_uri(sticker_path: Path, max_dim: int = 84) -> str | None:
         return None
 
 
-def paper_canvas_open(
-    width: int,
-    height: int,
-    title: str,
-    colors: dict[str, str],
-) -> str:
-    bg_cream = colors.get("bg_cream", "#F5F0E8")
-    bg_paper = colors.get("bg_paper", "#FFFDF8")
-    border = colors.get("border_hairline", "#DDD5C7")
-
+def ivory_canvas_open(width: int, height: int, title: str, colors: dict[str, str]) -> str:
+    bg_ivory = colors.get("bg_ivory", "#FAF6EE")
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" role="img" aria-label="{esc(title)}">
   <title>{esc(title)}</title>
   <defs>
-    <filter id="paper-shadow" x="-5%" y="-5%" width="110%" height="114%">
-      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#202020" flood-opacity="0.08" />
+    <filter id="paper-shadow" x="-6%" y="-6%" width="114%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#202020" flood-opacity="0.08" />
     </filter>
-    <filter id="sticker-shadow" x="-15%" y="-15%" width="130%" height="135%">
-      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#202020" flood-opacity="0.14" />
+    <filter id="sticker-shadow" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#202020" flood-opacity="0.16" />
     </filter>
   </defs>
-  <rect x="0" y="0" width="{width}" height="{height}" rx="16" fill="{bg_cream}" />
-  <rect x="16" y="16" width="{width - 32}" height="{height - 32}" rx="14" fill="{bg_paper}" stroke="{border}" stroke-width="1.2" filter="url(#paper-shadow)" />"""
+  <rect x="0" y="0" width="{width}" height="{height}" rx="18" fill="{bg_ivory}" />"""
 
 
 def tape_strip(cx: int, cy: int, w: int = 64, h: int = 16, angle: int = -4, fill: str = "#F5DB79") -> str:
     x = cx - w // 2
     y = cy - h // 2
     return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{fill}" opacity="0.72" '
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="2" fill="{fill}" opacity="0.78" '
         f'transform="rotate({angle} {cx} {cy})" />'
     )
-
-
-def editorial_heading(
-    x: int,
-    y: int,
-    width: int,
-    eyebrow: str,
-    title: str,
-    badge: str,
-    colors: dict[str, str],
-    fonts: dict[str, str],
-    accent: str | None = None,
-    badge_right_inset: int = 0,
-) -> str:
-    ink = colors.get("text_charcoal", "#202020")
-    muted = colors.get("text_secondary", "#77736D")
-    cobalt = accent or colors.get("accent_cobalt", "#4B69F0")
-    cream_muted = colors.get("bg_cream_muted", "#EBE4D8")
-    border = colors.get("border_hairline", "#DDD5C7")
-    display = fonts.get("display", "sans-serif")
-    mono = fonts.get("mono", "monospace")
-
-    bw = max(92, len(badge) * 6.5 + 20)
-    bx = x + width - bw - badge_right_inset
-    return f"""  <g>
-    <circle cx="{x + 5}" cy="{y + 5}" r="4" fill="{cobalt}" />
-    <text x="{x + 16}" y="{y + 9}" fill="{cobalt}" font-family="{esc(mono)}" font-size="10.5" font-weight="700" letter-spacing="1.4">{esc(eyebrow.upper())}</text>
-    <text x="{x}" y="{y + 32}" fill="{ink}" font-family="{esc(display)}" font-size="21" font-weight="800" letter-spacing="-0.4">{esc(title)}</text>
-    <rect x="{bx:.1f}" y="{y - 3}" width="{bw:.1f}" height="22" rx="11" fill="{cream_muted}" stroke="{border}" stroke-width="1" />
-    <text x="{bx + bw / 2:.1f}" y="{y + 11.5}" text-anchor="middle" fill="{muted}" font-family="{esc(mono)}" font-size="9.5" font-weight="600">{esc(badge)}</text>
-    <line x1="{x}" y1="{y + 44}" x2="{x + width}" y2="{y + 44}" stroke="{border}" stroke-width="1" />
-  </g>"""
 
 
 def validate_svg(svg_content: str, label: str = "svg") -> None:

@@ -1,64 +1,64 @@
 {
   "featured_projects": [
     {
+      "name": "URL Shortener",
+      "repo": "Adithyenkandasamy/Url_Shortner_HLD",
+      "url": null,
+      "layout": "polaroid",
+      "accent": "cobalt",
+      "sticker": "anime-dev-hero.png",
+      "description": "Horizontally scalable URL shortener with caching and rate limits.",
+      "primary_language": "Python",
+      "technologies": ["Python", "FastAPI", "PostgreSQL", "Redis", "Kubernetes"],
+      "verified_features": [
+        "Redis caching & token-bucket rate limiting",
+        "Stateless FastAPI workers for Kubernetes"
+      ]
+    },
+    {
+      "name": "MessMate",
+      "repo": null,
+      "url": null,
+      "layout": "sticky_note",
+      "accent": "orange",
+      "sticker": "messmate-bento.png",
+      "description": "Smart mess app with authentication, alerts, and payment workflows.",
+      "primary_language": "TypeScript",
+      "technologies": ["React Native", "Expo", "FastAPI", "JWT"],
+      "verified_features": [
+        "JWT-secured student & admin meal flows",
+        "Push notifications and billing tracking"
+      ]
+    },
+    {
       "name": "RESQ",
       "repo": "Adithyenkandasamy/RESQ",
       "url": null,
+      "layout": "spotlight",
       "accent": "coral",
       "sticker": "workspace-rocket.png",
-      "description": "Real-time emergency coordination platform linking response crews, hospitals, and dispatchers.",
+      "description": "Real-time emergency platform linking crews, hospitals & dispatchers.",
       "primary_language": "TypeScript",
       "technologies": ["FastAPI", "React", "Socket.IO", "PostgreSQL", "Groq"],
       "verified_features": [
         "Concurrency-safe hospital bed reservations",
-        "Socket.IO live tracking & AI handover notes"
-      ],
-      "architecture_nodes": ["Crew Dispatch", "Socket.IO", "Hospital Match", "Postgres"]
+        "Socket.IO live dispatch & AI handover notes"
+      ]
     },
     {
-      "name": "URL Shortener",
-      "repo": "Adithyenkandasamy/Url_Shortner_HLD",
+      "name": "Magizh Innovation",
+      "repo": null,
       "url": null,
-      "accent": "cobalt",
-      "sticker": "anime-dev-hero.png",
-      "description": "Asynchronous, horizontally scalable URL shortener engineered for high-throughput redirects.",
-      "primary_language": "Python",
-      "technologies": ["Python", "FastAPI", "PostgreSQL", "Redis", "Kubernetes"],
-      "verified_features": [
-        "Redis read-through caching & rate limiting",
-        "Kubernetes-ready stateless API tier"
-      ],
-      "architecture_nodes": ["Client", "Rate Limit", "Redis Cache", "FastAPI"]
-    },
-    {
-      "name": "OneForAll AI",
-      "repo": "Adithyenkandasamy/OneForAll",
-      "url": null,
-      "accent": "orange",
-      "sticker": "ai-companion-bot.png",
-      "description": "AI inventory intelligence backend turning structured spreadsheets into a multi-tenant assistant.",
-      "primary_language": "Python",
-      "technologies": ["Python", "FastAPI", "AI Agents", "REST APIs"],
-      "verified_features": [
-        "Multi-tenant inventory query endpoints",
-        "Structured spreadsheet ingestion pipeline"
-      ],
-      "architecture_nodes": ["Sheets Sync", "FastAPI", "AI Query", "Insights"]
-    },
-    {
-      "name": "Social Media HLD",
-      "repo": "Adithyenkandasamy/Social_Media_Platform_HLD",
-      "url": null,
+      "layout": "editorial_column",
       "accent": "sage",
-      "sticker": "builder-mascot-stamp.png",
-      "description": "Modular-monolith developer social platform built to explore feed fan-out and caching patterns.",
+      "sticker": "magizh-event.png",
+      "description": "Event management app with auth, admin controls & live updates.",
       "primary_language": "Python",
-      "technologies": ["Python", "FastAPI", "Next.js", "Redis", "PostgreSQL"],
+      "technologies": ["FastAPI", "React", "Supabase", "WebSockets"],
       "verified_features": [
-        "Modular service boundaries & feed caching",
-        "Typed API contracts & scalable schemas"
-      ],
-      "architecture_nodes": ["Next.js UI", "FastAPI", "Redis Feed", "Postgres"]
+        "Role-based admin & participant onboarding",
+        "Live WebSocket schedule updates"
+      ]
     }
   ]
 }

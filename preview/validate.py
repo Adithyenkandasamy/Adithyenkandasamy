@@ -1,4 +1,4 @@
-"""Validate all SVGs, animated GIFs, incremental datasets, README markers, and secret hygiene."""
+"""Validate editorial SVGs, animated GIFs, stickers, incremental datasets, README markers, and secret hygiene."""
 
 from __future__ import annotations
 
@@ -39,12 +39,14 @@ def main() -> None:
         "ai-companion-bot.png",
         "workspace-rocket.png",
         "builder-mascot-stamp.png",
+        "messmate-bento.png",
+        "magizh-event.png",
     }
     found_stickers = {p.name for p in (ROOT_DIR / "assets" / "stickers").glob("*.png")}
     if expected_stickers - found_stickers:
         raise AssertionError(f"Missing stickers: {sorted(expected_stickers - found_stickers)}")
 
-    expected_gifs = {"playground-hero.gif", "ai-companion.gif", "sticker-showcase.gif"}
+    expected_gifs = {"hero-magazine.gif", "ai-mascot-header.gif"}
     gif_paths = list((ROOT_DIR / "assets" / "animations").glob("*.gif"))
     if expected_gifs - {p.name for p in gif_paths}:
         raise AssertionError(f"Missing GIFs: {sorted(expected_gifs - {p.name for p in gif_paths})}")
@@ -52,12 +54,12 @@ def main() -> None:
         validate_gif(gp)
 
     expected_svgs = {
-        "profile-stats.svg",
-        "languages.svg",
-        "contributions.svg",
-        "projects.svg",
-        "activity.svg",
+        "about-spread.svg",
+        "tech-playground.svg",
+        "projects-showcase.svg",
+        "snapshot.svg",
         "weekly-ai.svg",
+        "exploring.svg",
         "btn_portfolio.svg",
         "btn_github.svg",
         "btn_linkedin.svg",
@@ -74,7 +76,7 @@ def main() -> None:
                 raise AssertionError(f"Secret pattern detected in {sp}")
 
     readme_text = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
-    for marker in ("PROFILE", "LANGUAGES", "CONTRIBUTIONS", "PROJECTS", "WEEKLY_AI", "ACTIVITY"):
+    for marker in ("PROFILE", "PROJECTS", "WEEKLY_AI"):
         if f"<!-- {marker}:START -->" not in readme_text or f"<!-- {marker}:END -->" not in readme_text:
             raise AssertionError(f"Missing README marker pair for {marker}")
     for pat in SECRET_PATTERNS:

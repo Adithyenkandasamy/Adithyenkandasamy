@@ -242,16 +242,10 @@ def _format_weekly_markdown(report: dict[str, Any]) -> str:
     return "\n".join(
         [
             '<div align="center">',
-            '  <img src="assets/visualizations/weekly-ai.svg" width="100%" alt="Weekly AI Developer Report" />',
+            '  <img src="assets/visualizations/weekly-ai.svg" width="100%" alt="Weekly AI Dispatch" />',
             "</div>",
             "",
-            f"- **What I worked on:** {report['worked_on']}",
-            f"- **Repositories:** {repos_md}",
-            f"- **Technologies explored:** {tech_md}",
-            f"- **Important activity:** {report['important_activity']}",
-            f"- **AI observation:** {report['ai_observation']}",
-            f"- **Next direction:** {report['learning_direction']}",
-            f"- <sub>Report window: `{report['window_start']}` → `{report['window_end']}` · Provider: `{report['provider']}` · Generated: `{report['generated_at']}`</sub>",
+            f"<sub>**Projects:** {repos_md} · **Explored:** {tech_md} · **Observation:** {report['ai_observation']}</sub>",
         ]
     )
 

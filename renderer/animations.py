@@ -1,4 +1,4 @@
-"""Lightweight looping Pillow GIF animations blending anime stickers, typing text, and neural motifs."""
+"""Lightweight looping Pillow GIF animations for ADITHYEN® editorial portfolio."""
 
 from __future__ import annotations
 
@@ -59,6 +59,25 @@ def _draw_star(draw: ImageDraw.ImageDraw, cx: float, cy: float, r_out: float, r_
     draw.polygon(pts, fill=fill)
 
 
+def _draw_floating_sticker_pill(
+    draw: ImageDraw.ImageDraw,
+    x: int,
+    y: int,
+    label: str,
+    accent: tuple[int, int, int],
+    paper: tuple[int, int, int],
+    charcoal: tuple[int, int, int],
+    font: ImageFont.ImageFont | ImageFont.FreeTypeFont,
+) -> None:
+    pw = len(label) * 7 + 26
+    ph = 28
+    # White die-cut border
+    draw.rounded_rectangle([x - 3, y - 3, x + pw + 3, y + ph + 3], radius=16, fill=(255, 255, 255))
+    draw.rounded_rectangle([x, y, x + pw, y + ph], radius=14, fill=paper, outline=accent, width=2)
+    draw.ellipse([x + 9, y + 9, x + 17, y + 17], fill=accent)
+    draw.text((x + 22, y + 7), label, fill=charcoal, font=font)
+
+
 def _save_gif(frames: list[Image.Image], durations: list[int], out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     quantized = [f.convert("P", palette=Image.Palette.ADAPTIVE, colors=128) for f in frames]
@@ -73,207 +92,129 @@ def _save_gif(frames: list[Image.Image], durations: list[int], out_path: Path) -
     validate_gif(out_path)
 
 
-def render_playground_hero_gif(
+def render_hero_magazine_gif(
     profile_cfg: dict[str, Any],
     stickers_dir: Path,
     out_path: Path,
 ) -> None:
-    """Generate assets/animations/playground-hero.gif — editorial typing hero + floating anime sticker."""
+    """Section 3: Large warm-ivory editorial hero with floating developer sticker & tech stickers."""
     colors = (profile_cfg.get("theme") or {}).get("colors") or {}
-    cream = _hex(colors.get("bg_cream", "#F5F0E8"))
+    brand = profile_cfg.get("brand") or {}
+    ivory = _hex(colors.get("bg_ivory", "#FAF6EE"))
+    cream = _hex(colors.get("bg_cream", "#F5EFE4"))
     paper = _hex(colors.get("bg_paper", "#FFFDF8"))
+    butter = _hex(colors.get("bg_butter", "#F5DB79"))
     charcoal = _hex(colors.get("text_charcoal", "#202020"))
-    muted = _hex(colors.get("text_secondary", "#77736D"))
-    cobalt = _hex(colors.get("accent_cobalt", "#4B69F0"))
-    coral = _hex(colors.get("accent_coral", "#ED665B"))
-    yellow = _hex(colors.get("accent_yellow", "#F5DB79"))
-    sage = _hex(colors.get("accent_sage", "#A9B99A"))
-    border = _hex(colors.get("border_hairline", "#DDD5C7"))
-
-    w, h = 900, 316
-    f_eyebrow = _font(FONT_MONO, 12)
-    f_title = _font(FONT_SANS_BOLD, 42)
-    f_sub = _font(FONT_SANS_BOLD, 17)
-    f_type = _font(FONT_MONO, 14)
-    f_chip = _font(FONT_MONO, 11)
-
-    dev_sticker = _load_sticker(stickers_dir / "anime-dev-hero.png", 232)
-    typing_line = "Backend systems, distributed design & playful AI builds."
-
-    frames: list[Image.Image] = []
-    durations: list[int] = []
-    total_frames = 22
-
-    for i in range(total_frames):
-        img = Image.new("RGBA", (w, h), cream + (255,))
-        draw = ImageDraw.Draw(img)
-
-        # Elevated paper card
-        draw.rounded_rectangle([18, 18, w - 18, h - 18], radius=16, fill=paper, outline=border, width=2)
-        # Adhesive tape decoration
-        draw.rectangle([380, 10, 470, 26], fill=yellow)
-
-        # Brand eyebrow & edition
-        draw.ellipse([42, 46, 52, 56], fill=cobalt)
-        draw.text((60, 43), "ADITHYEN®  //  THE DIGITAL PLAYGROUND", fill=cobalt, font=f_eyebrow)
-        draw.text((42, 74), "ADITHYEN K.", fill=charcoal, font=f_title)
-        draw.text((42, 126), "Software Developer  ·  Backend & Full-Stack Builder", fill=muted, font=f_sub)
-
-        # Typing introduction pill
-        draw.rounded_rectangle([42, 166, 592, 206], radius=10, fill=cream, outline=border, width=1)
-        chars = min(len(typing_line), int(((i + 1) / 14) * len(typing_line)))
-        shown = typing_line[:chars]
-        cursor = "|" if i % 2 == 0 else ""
-        draw.text((56, 178), f"> {shown}{cursor}", fill=charcoal, font=f_type)
-
-        # Status pills
-        pills = [("OPEN TO COLLAB", sage), ("PYTHON · FASTAPI · NEXT.JS", cobalt), ("PORTFOLIO EDITION", coral)]
-        px = 42
-        for txt, col in pills:
-            pw = len(txt) * 7 + 22
-            draw.rounded_rectangle([px, 230, px + pw, 256], radius=13, fill=cream, outline=col, width=1)
-            draw.text((px + 11, 236), txt, fill=charcoal, font=f_chip)
-            px += pw + 10
-
-        # Subtle floating anime developer sticker & rotating star
-        bob = int(math.sin((i / total_frames) * 2 * math.pi) * 5)
-        _draw_star(draw, 616, 62 + bob, 11, 5, i * 16, yellow)
-        _draw_star(draw, 856, 252 - bob, 8, 3.5, -i * 12, coral)
-        if dev_sticker is not None:
-            sx = 630
-            sy = 42 + bob
-            img.paste(dev_sticker, (sx, sy), dev_sticker)
-
-        frames.append(img.convert("RGB"))
-        durations.append(120 if i < total_frames - 1 else 1300)
-
-    _save_gif(frames, durations, out_path)
-
-
-def render_ai_companion_gif(
-    profile_cfg: dict[str, Any],
-    stickers_dir: Path,
-    out_path: Path,
-) -> None:
-    """Generate assets/animations/ai-companion.gif — floating AI robot + gentle neural network pulse."""
-    colors = (profile_cfg.get("theme") or {}).get("colors") or {}
-    cream = _hex(colors.get("bg_cream", "#F5F0E8"))
-    paper = _hex(colors.get("bg_paper", "#FFFDF8"))
-    charcoal = _hex(colors.get("text_charcoal", "#202020"))
-    muted = _hex(colors.get("text_secondary", "#77736D"))
+    muted = _hex(colors.get("text_secondary", "#6E6A63"))
     cobalt = _hex(colors.get("accent_cobalt", "#4B69F0"))
     coral = _hex(colors.get("accent_coral", "#ED665B"))
     orange = _hex(colors.get("accent_orange", "#FFAD73"))
-    yellow = _hex(colors.get("accent_yellow", "#F5DB79"))
-    border = _hex(colors.get("border_hairline", "#DDD5C7"))
 
-    w, h = 900, 184
-    f_mono = _font(FONT_MONO, 11)
-    f_title = _font(FONT_SANS_BOLD, 17)
-    f_body = _font(FONT_BODY, 12)
+    w, h = 900, 356
+    f_eyebrow = _font(FONT_MONO, 11)
+    f_title = _font(FONT_SANS_BOLD, 48)
+    f_tag = _font(FONT_BODY, 16)
+    f_pill = _font(FONT_MONO, 11)
 
-    bot_sticker = _load_sticker(stickers_dir / "ai-companion-bot.png", 128)
-    layers = [
-        [(230, 62), (230, 96), (230, 130)],
-        [(330, 48), (330, 78), (330, 110), (330, 140)],
-        [(430, 68), (430, 116)],
-    ]
+    dev_sticker = _load_sticker(stickers_dir / "anime-dev-hero.png", 252)
+    tagline_1 = "Turning curious ideas into scalable backends,"
+    tagline_2 = "real-time web apps & thoughtful AI systems."
 
     frames: list[Image.Image] = []
     durations: list[int] = []
-    total_frames = 18
+    total_frames = 20
 
-    for f_idx in range(total_frames):
-        img = Image.new("RGBA", (w, h), cream + (255,))
+    for i in range(total_frames):
+        img = Image.new("RGBA", (w, h), ivory + (255,))
         draw = ImageDraw.Draw(img)
-        draw.rounded_rectangle([16, 14, w - 16, h - 14], radius=14, fill=paper, outline=border, width=2)
 
-        # Left: Floating AI robot companion
-        bob = int(math.sin((f_idx / total_frames) * 2 * math.pi) * 4)
-        if bot_sticker is not None:
-            img.paste(bot_sticker, (44, 28 + bob), bot_sticker)
-        _draw_star(draw, 174, 42 - bob, 8, 3.5, f_idx * 18, yellow)
+        # Organic pastel shapes behind composition (no boxy outer border!)
+        draw.ellipse([520, 36, 868, 326], fill=cream)
+        draw.ellipse([610, 62, 850, 272], fill=butter)
+        draw.ellipse([36, 232, 260, 314], fill=cream)
 
-        # Center: Soft editorial neural network
-        for l_idx in range(len(layers) - 1):
-            for n1_i, (x1, y1) in enumerate(layers[l_idx]):
-                for n2_i, (x2, y2) in enumerate(layers[l_idx + 1]):
-                    active = (f_idx + n1_i + n2_i + l_idx) % 4 == 0
-                    draw.line([x1, y1, x2, y2], fill=cobalt if active else border, width=2 if active else 1)
-        for l_idx, layer in enumerate(layers):
-            for n_i, (nx, ny) in enumerate(layer):
-                active = (f_idx + l_idx + n_i) % 3 == 0
-                nc = coral if active else (cobalt if l_idx == 1 else orange)
-                r = 6 if active else 5
-                draw.ellipse([nx - r, ny - r, nx + r, ny + r], fill=nc, outline=paper, width=1)
+        # Small decorative typography
+        draw.text((44, 48), "CREATIVE DEVELOPER & SYSTEMS BUILDER  ·  EDITION 2027", fill=cobalt, font=f_eyebrow)
+        draw.text((44, 78), brand.get("wordmark", "ADITHYEN®"), fill=charcoal, font=f_title)
+        draw.rounded_rectangle([44, 140, 206, 147], radius=3, fill=coral)
 
-        # Right: Weekly AI companion copy
-        draw.line([478, 30, 478, h - 30], fill=border, width=1)
-        draw.text((502, 38), "WEEKLY STUDIO COMPANION", fill=cobalt, font=f_mono)
-        draw.text((502, 60), "Weekly AI Developer Digest", fill=charcoal, font=f_title)
-        draw.text((502, 92), "Synthesizes the past 7 days of real commits", fill=muted, font=f_body)
-        draw.text((502, 110), "and active repositories once per week.", fill=muted, font=f_body)
-        dot_col = cobalt if f_idx % 2 == 0 else coral
-        draw.ellipse([502, 138, 510, 146], fill=dot_col)
-        draw.text((518, 135), "FACTUAL TELEMETRY · ZERO FABRICATION", fill=charcoal, font=f_mono)
+        draw.text((44, 168), tagline_1, fill=charcoal, font=f_tag)
+        draw.text((44, 194), tagline_2, fill=muted, font=f_tag)
+
+        # Gentle floating anime developer illustration
+        bob = int(math.sin((i / total_frames) * 2 * math.pi) * 6)
+        bob_alt = int(math.cos((i / total_frames) * 2 * math.pi) * 5)
+
+        if dev_sticker is not None:
+            img.paste(dev_sticker, (592, 48 + bob), dev_sticker)
+
+        # Floating technology stickers around the scene
+        _draw_floating_sticker_pill(draw, 46, 248 + (bob // 2), "Python", cobalt, paper, charcoal, f_pill)
+        _draw_floating_sticker_pill(draw, 148, 264 - (bob_alt // 2), "FastAPI", (46, 158, 123), paper, charcoal, f_pill)
+        _draw_floating_sticker_pill(draw, 258, 246 + (bob_alt // 2), "React", cobalt, paper, charcoal, f_pill)
+        _draw_floating_sticker_pill(draw, 354, 264 - (bob // 2), "AI Systems", coral, paper, charcoal, f_pill)
+
+        # Slowly rotating stars
+        _draw_star(draw, 548, 86 + bob_alt, 11, 5, i * 18, coral)
+        _draw_star(draw, 856, 286 - bob, 10, 4.5, -i * 18, orange)
+        _draw_star(draw, 520, 288 + bob, 7, 3, i * 12, cobalt)
 
         frames.append(img.convert("RGB"))
-        durations.append(130)
+        durations.append(135)
 
     _save_gif(frames, durations, out_path)
 
 
-def render_sticker_showcase_gif(
+def render_ai_mascot_header_gif(
     profile_cfg: dict[str, Any],
     stickers_dir: Path,
     out_path: Path,
 ) -> None:
-    """Generate assets/animations/sticker-showcase.gif — playful rocket & mascot stickers with slow star rotation."""
+    """Section 8: Subtle animated anime AI mascot banner above the Weekly AI Dispatch."""
     colors = (profile_cfg.get("theme") or {}).get("colors") or {}
-    cream = _hex(colors.get("bg_cream", "#F5F0E8"))
+    ivory = _hex(colors.get("bg_ivory", "#FAF6EE"))
+    cream = _hex(colors.get("bg_cream", "#F5EFE4"))
     paper = _hex(colors.get("bg_paper", "#FFFDF8"))
+    butter = _hex(colors.get("bg_butter", "#F5DB79"))
     charcoal = _hex(colors.get("text_charcoal", "#202020"))
-    muted = _hex(colors.get("text_secondary", "#77736D"))
+    muted = _hex(colors.get("text_secondary", "#6E6A63"))
     cobalt = _hex(colors.get("accent_cobalt", "#4B69F0"))
     coral = _hex(colors.get("accent_coral", "#ED665B"))
-    yellow = _hex(colors.get("accent_yellow", "#F5DB79"))
-    border = _hex(colors.get("border_hairline", "#DDD5C7"))
 
-    w, h = 900, 168
+    w, h = 900, 142
     f_mono = _font(FONT_MONO, 11)
-    f_title = _font(FONT_SANS_BOLD, 18)
-    f_body = _font(FONT_BODY, 12)
+    f_title = _font(FONT_SANS_BOLD, 20)
+    f_body = _font(FONT_BODY, 12.5)
 
-    rocket = _load_sticker(stickers_dir / "workspace-rocket.png", 122)
-    mascot = _load_sticker(stickers_dir / "builder-mascot-stamp.png", 118)
-
+    bot = _load_sticker(stickers_dir / "ai-companion-bot.png", 118)
     frames: list[Image.Image] = []
     durations: list[int] = []
     total_frames = 18
 
     for i in range(total_frames):
-        img = Image.new("RGBA", (w, h), cream + (255,))
+        img = Image.new("RGBA", (w, h), ivory + (255,))
         draw = ImageDraw.Draw(img)
-        draw.rounded_rectangle([16, 14, w - 16, h - 14], radius=14, fill=paper, outline=border, width=2)
 
-        bob_a = int(math.sin((i / total_frames) * 2 * math.pi) * 4)
-        bob_b = int(math.cos((i / total_frames) * 2 * math.pi) * 4)
+        draw.ellipse([38, 16, 176, 128], fill=cream)
+        bob = int(math.sin((i / total_frames) * 2 * math.pi) * 5)
+        if bot is not None:
+            img.paste(bot, (50, 12 + bob), bot)
 
-        if rocket is not None:
-            img.paste(rocket, (36, 22 + bob_a), rocket)
-        if mascot is not None:
-            img.paste(mascot, (740, 24 + bob_b), mascot)
+        _draw_star(draw, 190, 36 - bob, 8, 3.5, i * 20, butter)
+        _draw_star(draw, 846, 102 + bob, 9, 4, -i * 20, coral)
 
-        _draw_star(draw, 198, 44, 9, 4, i * 20, yellow)
-        _draw_star(draw, 702, 124, 9, 4, -i * 20, coral)
+        draw.text((224, 28), "SUNDAY STUDIO LETTER  ·  AUTOMATED WEEKLY", fill=cobalt, font=f_mono)
+        draw.text((224, 52), "The Weekly AI Dispatch", fill=charcoal, font=f_title)
+        draw.text((224, 86), "One concise digest each week from real repository updates — never noisy,", fill=muted, font=f_body)
+        draw.text((224, 104), "always grounded in verified activity.", fill=muted, font=f_body)
 
-        draw.text((240, 38), "ADITHYEN® COLLECTIBLES & CRAFT", fill=coral, font=f_mono)
-        draw.text((240, 62), "Design-First Engineering Playground", fill=charcoal, font=f_title)
-        draw.text((240, 92), "Editorial storytelling meets scalable backend systems,", fill=muted, font=f_body)
-        draw.text((240, 110), "event-driven automation, and thoughtful developer UX.", fill=muted, font=f_body)
-        draw.text((240, 134), "PORTFOLIO: adhii-webpage.vercel.app", fill=cobalt, font=f_mono)
+        # Gentle pulse pill
+        dot = coral if i % 4 < 2 else cobalt
+        draw.rounded_rectangle([710, 24, 858, 48], radius=12, fill=paper)
+        draw.ellipse([722, 32, 730, 40], fill=dot)
+        draw.text((738, 29), "WEEKLY EDITION", fill=charcoal, font=_font(FONT_MONO, 10))
 
         frames.append(img.convert("RGB"))
-        durations.append(130)
+        durations.append(140)
 
     _save_gif(frames, durations, out_path)

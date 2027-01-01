@@ -7,8 +7,7 @@
   "brand": {
     "wordmark": "ADITHYEN®",
     "playground_title": "THE DIGITAL PLAYGROUND",
-    "tagline": "Backend architecture, full-stack systems & AI engineering — built with craft and curiosity.",
-    "edition": "PORTFOLIO EXTENSION · EDITION 2027",
+    "tagline": "Turning curious ideas into scalable backends, real-time apps & thoughtful AI.",
     "portfolio_url": "https://adhii-webpage.vercel.app",
     "github_url": "https://github.com/Adithyenkandasamy",
     "linkedin_url": "https://www.linkedin.com/in/adithyen-k/"
@@ -16,56 +15,71 @@
   "developer": {
     "name": "Adithyen K",
     "handle": "Adithyenkandasamy",
-    "roles": [
-      "Software Developer",
-      "Backend Engineer",
-      "Full Stack Developer",
-      "Cloud & AI Systems Builder"
+    "about_quote": "Engineering should feel thoughtful, tactile, and alive.",
+    "about_paragraphs": [
+      "I'm a developer focused on backend architecture, full-stack products, and AI-powered systems.",
+      "I love pairing clean distributed engineering with warm, human-centered design."
     ],
-    "interests": [
-      "Backend Engineering",
-      "Distributed Systems",
-      "System Design",
-      "Cloud Infrastructure",
-      "AI Applications",
-      "Open Source Development"
+    "playground_tech": [
+      {"name": "Python", "accent": "#4B69F0", "glyph": "PY"},
+      {"name": "FastAPI", "accent": "#2E9E7B", "glyph": "FA"},
+      {"name": "React", "accent": "#4B69F0", "glyph": "RE"},
+      {"name": "Next.js", "accent": "#202020", "glyph": "NX"},
+      {"name": "TypeScript", "accent": "#4B69F0", "glyph": "TS"},
+      {"name": "PostgreSQL", "accent": "#4B69F0", "glyph": "PG"},
+      {"name": "Redis", "accent": "#ED665B", "glyph": "RD"},
+      {"name": "Docker", "accent": "#4B69F0", "glyph": "DK"},
+      {"name": "Kubernetes", "accent": "#4B69F0", "glyph": "K8"},
+      {"name": "Azure", "accent": "#4B69F0", "glyph": "AZ"},
+      {"name": "AI", "accent": "#ED665B", "glyph": "AI"}
     ],
-    "tech_stack": {
-      "Languages": ["Python", "TypeScript", "JavaScript", "Java", "C++"],
-      "Frontend": ["React", "Next.js", "Tailwind CSS", "HTML / CSS"],
-      "Backend": ["FastAPI", "Node.js", "REST APIs", "WebSockets"],
-      "Database": ["PostgreSQL", "Redis", "MongoDB", "MySQL", "Supabase"],
-      "Cloud & DevOps": ["Microsoft Azure", "Docker", "Kubernetes", "GitHub Actions", "Linux"]
-    }
+    "exploring": [
+      {
+        "title": "Backend engineering",
+        "note": "Resilient APIs & clean boundaries",
+        "kind": "server",
+        "accent": "cobalt"
+      },
+      {
+        "title": "Distributed systems",
+        "note": "Caching, queues & concurrency",
+        "kind": "mesh",
+        "accent": "coral"
+      },
+      {
+        "title": "Cloud infrastructure",
+        "note": "Containers, orchestration & Azure",
+        "kind": "cloud",
+        "accent": "orange"
+      },
+      {
+        "title": "AI applications",
+        "note": "Practical LLM workflows & agents",
+        "kind": "spark",
+        "accent": "sage"
+      }
+    ]
   },
   "theme": {
-    "name": "adithyen-digital-playground",
+    "name": "adithyen-editorial-magazine",
     "colors": {
-      "bg_cream": "#F5F0E8",
+      "bg_ivory": "#FAF6EE",
+      "bg_cream": "#F5EFE4",
       "bg_paper": "#FFFDF8",
-      "bg_cream_muted": "#EBE4D8",
+      "bg_butter": "#F5DB79",
       "text_charcoal": "#202020",
-      "text_secondary": "#77736D",
+      "text_secondary": "#6E6A63",
       "accent_cobalt": "#4B69F0",
-      "accent_orange": "#FFAD73",
-      "accent_yellow": "#F5DB79",
-      "accent_pink": "#EBAFC1",
       "accent_coral": "#ED665B",
+      "accent_orange": "#FFAD73",
+      "accent_pink": "#EBAFC1",
       "accent_sage": "#A9B99A",
-      "border_hairline": "#DDD5C7",
-      "shadow_ink": "#202020"
-    },
-    "contribution_ramp": {
-      "0": "#EBE4D8",
-      "1": "#C7D2FE",
-      "2": "#93A8FA",
-      "3": "#4B69F0",
-      "4": "#ED665B"
+      "border_soft": "#E2D9CA"
     },
     "typography": {
       "display": "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
       "body": "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif",
-      "handwritten": "'Caveat', 'Segoe Script', 'Comic Sans MS', cursive",
+      "handwritten": "'Caveat', 'Segoe Script', cursive",
       "mono": "'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
     }
   },

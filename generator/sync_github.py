@@ -1,4 +1,4 @@
-"""Incremental GitHub Data Sync: updates only changed datasets, visualizations, and README markers."""
+"""Incremental GitHub Data Sync for ADITHYEN® — The Digital Playground."""
 
 from __future__ import annotations
 
@@ -14,18 +14,14 @@ from generator.logger import get_logger
 from generator.profile import collect_profile_dataset, parse_contributions
 from generator.repositories import collect_repositories_dataset
 from generator.store import replace_readme_marker, save_dataset_if_changed
-from renderer.animations import (
-    render_ai_companion_gif,
-    render_playground_hero_gif,
-    render_sticker_showcase_gif,
-)
+from renderer.animations import render_ai_mascot_header_gif, render_hero_magazine_gif
 from renderer.common import validate_svg
 from renderer.editorial import (
-    render_activity_svg,
-    render_contributions_svg,
-    render_languages_svg,
-    render_profile_stats_svg,
-    render_projects_svg,
+    render_about_spread_svg,
+    render_exploring_svg,
+    render_projects_showcase_svg,
+    render_snapshot_svg,
+    render_tech_playground_svg,
 )
 from renderer.editorial_chrome import render_editorial_footer_svg, render_pill_button_svg
 
@@ -39,83 +35,37 @@ def _write_svg(path: Path, svg_text: str) -> None:
     path.write_text(svg_text + "\n", encoding="utf-8")
 
 
-def _format_profile_section(profile_data: dict[str, Any]) -> str:
-    return "\n".join(
-        [
-            '<div align="center">',
-            '  <img src="assets/visualizations/profile-stats.svg" width="100%" alt="GitHub Snapshot Statistics" />',
-            "</div>",
-            "",
-            f"<sub>Last GitHub sync: `{profile_data.get('synced_at', '')}` · Public repos: **{profile_data.get('public_repos', 0)}** · Followers: **{profile_data.get('followers') if profile_data.get('followers') is not None else '—'}**</sub>",
-        ]
-    )
-
-
-def _format_languages_section(lang_data: dict[str, Any]) -> str:
-    top = ", ".join(f"`{l['name']}` ({l['percent']}%)" for l in (lang_data.get("languages") or [])[:4])
-    return "\n".join(
-        [
-            '<div align="center">',
-            '  <img src="assets/visualizations/languages.svg" width="100%" alt="Programming Language Breakdown" />',
-            "</div>",
-            "",
-            f"<sub>Primary languages by repository bytes: {top or 'pending sync'}.</sub>",
-        ]
-    )
-
-
-def _format_contributions_section(profile_data: dict[str, Any]) -> str:
-    contrib = profile_data.get("contributions") or {}
-    summary = (
-        f"Total: **{contrib.get('total_contributions', 0)}** · Active days: **{contrib.get('active_days', 0)}** · Longest streak: **{contrib.get('longest_streak', 0)}d**"
-        if contrib.get("available")
-        else "Contribution graph populates when `GITHUB_TOKEN` is available."
+def _format_snapshot_section(profile_data: dict[str, Any], repos_data: dict[str, Any]) -> str:
+    recent = ", ".join(
+        f"`{r['name']}`" for r in (repos_data.get("recent_repositories") or [])[:3] if r.get("name")
     )
     return "\n".join(
         [
             '<div align="center">',
-            '  <img src="assets/visualizations/contributions.svg" width="100%" alt="GitHub Contribution Scrapbook" />',
+            '  <img src="assets/visualizations/snapshot.svg" width="100%" alt="Developer Snapshot" />',
             "</div>",
             "",
-            f"<sub>{summary}</sub>",
+            f"<sub>Recently updated: {recent or 'pending'} · Last GitHub sync: `{profile_data.get('synced_at', '')}`</sub>",
         ]
     )
 
 
 def _format_projects_section(repos_data: dict[str, Any]) -> str:
     featured = repos_data.get("featured_projects") or []
-    links = " &nbsp;·&nbsp; ".join(
-        f'<a href="{p["url"]}"><strong>{p["name"]}</strong></a>'
-        for p in featured
-        if p.get("url")
-    )
-    recent = repos_data.get("recent_repositories") or []
-    recent_links = " &nbsp;·&nbsp; ".join(
-        f'<a href="{r["url"]}"><code>{r["name"]}</code></a>'
-        for r in recent[:5]
-        if r.get("url")
-    )
-    lines = [
-        '<div align="center">',
-        '  <img src="assets/visualizations/projects.svg" width="100%" alt="Featured Projects Showcase" />',
-        "</div>",
-        "",
-    ]
-    if links:
-        lines.append(f"<p align=\"center\"><strong>Featured Repositories:</strong> {links}</p>")
-    if recent_links:
-        lines.append(f"<p align=\"center\"><strong>Recently Updated:</strong> {recent_links}</p>")
-    return "\n".join(lines)
+    links: list[str] = []
+    for proj in featured:
+        if proj.get("url"):
+            links.append(f'<a href="{proj["url"]}"><strong>{proj["name"]}</strong></a>')
+        else:
+            links.append(f"<span><strong>{proj['name']}</strong> <em>(private)</em></span>")
 
-
-def _format_activity_section(activity_data: dict[str, Any]) -> str:
     return "\n".join(
         [
             '<div align="center">',
-            '  <img src="assets/visualizations/activity.svg" width="100%" alt="Recent GitHub Activity" />',
+            '  <img src="assets/visualizations/projects-showcase.svg" width="100%" alt="Selected Projects Showcase" />',
             "</div>",
             "",
-            f"<sub>Activity synced: `{activity_data.get('synced_at', '')}`</sub>",
+            f'<p align="center">{" &nbsp;·&nbsp; ".join(links)}</p>',
         ]
     )
 
@@ -125,36 +75,34 @@ def ensure_static_assets(
     root_dir: Path,
     rebuild: bool = False,
 ) -> list[str]:
-    """Generate reusable animated GIFs and static editorial SVG chrome only when missing or forced."""
+    """Generate reusable editorial animations and static illustrations only when missing or forced."""
     updated: list[str] = []
     stickers_dir = root_dir / "assets" / "stickers"
     anim_dir = root_dir / "assets" / "animations"
     viz_dir = root_dir / "assets" / "visualizations"
 
-    hero_gif = anim_dir / "playground-hero.gif"
-    bot_gif = anim_dir / "ai-companion.gif"
-    sticker_gif = anim_dir / "sticker-showcase.gif"
-
+    hero_gif = anim_dir / "hero-magazine.gif"
+    mascot_gif = anim_dir / "ai-mascot-header.gif"
     if rebuild or not hero_gif.exists():
-        render_playground_hero_gif(profile_cfg, stickers_dir, hero_gif)
+        render_hero_magazine_gif(profile_cfg, stickers_dir, hero_gif)
         updated.append(str(hero_gif.relative_to(root_dir)))
-    if rebuild or not bot_gif.exists():
-        render_ai_companion_gif(profile_cfg, stickers_dir, bot_gif)
-        updated.append(str(bot_gif.relative_to(root_dir)))
-    if rebuild or not sticker_gif.exists():
-        render_sticker_showcase_gif(profile_cfg, stickers_dir, sticker_gif)
-        updated.append(str(sticker_gif.relative_to(root_dir)))
+    if rebuild or not mascot_gif.exists():
+        render_ai_mascot_header_gif(profile_cfg, stickers_dir, mascot_gif)
+        updated.append(str(mascot_gif.relative_to(root_dir)))
 
     colors = (profile_cfg.get("theme") or {}).get("colors") or {}
     static_svgs = {
+        viz_dir / "about-spread.svg": render_about_spread_svg(profile_cfg, stickers_dir),
+        viz_dir / "tech-playground.svg": render_tech_playground_svg(profile_cfg, stickers_dir),
+        viz_dir / "exploring.svg": render_exploring_svg(profile_cfg),
         viz_dir / "btn_portfolio.svg": render_pill_button_svg(
-            profile_cfg, "PORTFOLIO", "adhii-webpage.vercel.app", colors.get("accent_coral", "#ED665B")
+            profile_cfg, "Portfolio", colors.get("accent_coral", "#ED665B")
         ),
         viz_dir / "btn_github.svg": render_pill_button_svg(
-            profile_cfg, "GITHUB", "@Adithyenkandasamy", colors.get("accent_cobalt", "#4B69F0")
+            profile_cfg, "GitHub", colors.get("accent_cobalt", "#4B69F0")
         ),
         viz_dir / "btn_linkedin.svg": render_pill_button_svg(
-            profile_cfg, "LINKEDIN", "in/adithyen-k", colors.get("accent_orange", "#FFAD73")
+            profile_cfg, "LinkedIn", colors.get("accent_orange", "#FFAD73")
         ),
         viz_dir / "footer.svg": render_editorial_footer_svg(profile_cfg),
     }
@@ -219,44 +167,37 @@ def run_sync(
     readme_modified = False
     updated_datasets: list[str] = []
 
-    # 1. Profile & Contributions
     profile_changed = save_dataset_if_changed(data_dir / "profile.json", profile_data, force=force)
-    stats_svg = viz_dir / "profile-stats.svg"
-    contrib_svg = viz_dir / "contributions.svg"
-    if profile_changed or force or not stats_svg.exists() or not contrib_svg.exists():
-        _write_svg(stats_svg, render_profile_stats_svg(profile_cfg, profile_data, stickers_dir))
-        _write_svg(contrib_svg, render_contributions_svg(profile_cfg, profile_data))
-        readme_text, ch1 = replace_readme_marker(readme_text, "PROFILE", _format_profile_section(profile_data))
-        readme_text, ch2 = replace_readme_marker(readme_text, "CONTRIBUTIONS", _format_contributions_section(profile_data))
-        readme_modified = readme_modified or ch1 or ch2
-        updated_datasets.append("profile")
-
-    # 2. Languages
-    lang_changed = save_dataset_if_changed(data_dir / "languages.json", lang_data, force=force)
-    lang_svg = viz_dir / "languages.svg"
-    if lang_changed or force or not lang_svg.exists():
-        _write_svg(lang_svg, render_languages_svg(profile_cfg, lang_data))
-        readme_text, ch = replace_readme_marker(readme_text, "LANGUAGES", _format_languages_section(lang_data))
-        readme_modified = readme_modified or ch
-        updated_datasets.append("languages")
-
-    # 3. Repositories & Featured Projects
     repos_changed = save_dataset_if_changed(data_dir / "repositories.json", repos_data, force=force)
-    proj_svg = viz_dir / "projects.svg"
-    if repos_changed or force or not proj_svg.exists():
-        _write_svg(proj_svg, render_projects_svg(profile_cfg, repos_data, stickers_dir))
-        readme_text, ch = replace_readme_marker(readme_text, "PROJECTS", _format_projects_section(repos_data))
-        readme_modified = readme_modified or ch
-        updated_datasets.append("repositories")
-
-    # 4. Activity
+    lang_changed = save_dataset_if_changed(data_dir / "languages.json", lang_data, force=force)
     act_changed = save_dataset_if_changed(data_dir / "activity.json", activity_data, force=force)
-    act_svg = viz_dir / "activity.svg"
-    if act_changed or force or not act_svg.exists():
-        _write_svg(act_svg, render_activity_svg(profile_cfg, activity_data))
-        readme_text, ch = replace_readme_marker(readme_text, "ACTIVITY", _format_activity_section(activity_data))
-        readme_modified = readme_modified or ch
+
+    if profile_changed:
+        updated_datasets.append("profile")
+    if repos_changed:
+        updated_datasets.append("repositories")
+    if lang_changed:
+        updated_datasets.append("languages")
+    if act_changed:
         updated_datasets.append("activity")
+
+    # Developer Snapshot (only 4 stats, driven by profile + recent repositories)
+    snapshot_svg = viz_dir / "snapshot.svg"
+    if profile_changed or repos_changed or force or not snapshot_svg.exists():
+        _write_svg(snapshot_svg, render_snapshot_svg(profile_cfg, profile_data, repos_data))
+        readme_text, ch = replace_readme_marker(
+            readme_text, "PROFILE", _format_snapshot_section(profile_data, repos_data)
+        )
+        readme_modified = readme_modified or ch
+
+    # Featured Projects Showcase (4 varied editorial layouts)
+    projects_svg = viz_dir / "projects-showcase.svg"
+    if repos_changed or force or not projects_svg.exists():
+        _write_svg(projects_svg, render_projects_showcase_svg(profile_cfg, repos_data, stickers_dir))
+        readme_text, ch = replace_readme_marker(
+            readme_text, "PROJECTS", _format_projects_section(repos_data)
+        )
+        readme_modified = readme_modified or ch
 
     if readme_modified:
         readme_path.write_text(readme_text, encoding="utf-8")
@@ -273,8 +214,8 @@ def run_sync(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Incremental GitHub Data Sync for ADITHYEN® Digital Playground.")
     parser.add_argument("--no-cache", action="store_true", help="Bypass GitHub API disk cache.")
-    parser.add_argument("--force", action="store_true", help="Force regenerate all data-driven SVGs and markers.")
-    parser.add_argument("--rebuild-static", action="store_true", help="Rebuild static stickers/animations/chrome.")
+    parser.add_argument("--force", action="store_true", help="Force regenerate data-driven visuals and markers.")
+    parser.add_argument("--rebuild-static", action="store_true", help="Rebuild reusable editorial illustrations and GIFs.")
     args = parser.parse_args()
     run_sync(
         use_cache=not args.no_cache,

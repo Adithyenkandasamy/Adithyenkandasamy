@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ADITHYEN® — The Digital Playground Preview</title>
+  <title>ADITHYEN® — Editorial Portfolio Preview</title>
   <style>
     :root {
-      --bg-cream: #F5F0E8;
+      --bg-ivory: #FAF6EE;
       --bg-paper: #FFFDF8;
-      --text-charcoal: #202020;
-      --text-muted: #77736D;
+      --ink: #202020;
+      --muted: #6E6A63;
       --cobalt: #4B69F0;
-      --coral: #ED665B;
-      --border: #DDD5C7;
+      --border: #E2D9CA;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 24px 16px 56px;
       background: #F6F8FA;
-      color: var(--text-charcoal);
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     }
     .toolbar {
@@ -34,13 +33,12 @@
       background: var(--bg-paper);
       border: 1px solid var(--border);
       border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(32, 32, 32, 0.06);
       font-size: 13px;
       font-weight: 600;
     }
     .toolbar button {
-      background: var(--bg-cream);
-      color: var(--text-charcoal);
+      background: var(--bg-ivory);
+      color: var(--ink);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 6px 14px;
@@ -69,7 +67,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
     }
     .stack img.panel {
       width: 100%;
@@ -83,40 +81,31 @@
       gap: 12px;
     }
     .pill-row img {
-      height: 50px;
+      height: 40px;
       width: auto;
       display: block;
     }
-    .editorial-copy {
-      width: 100%;
-      background: var(--bg-cream);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      font-size: 14px;
-      line-height: 1.6;
-    }
-    .repo-links {
+    .links-row {
       font-size: 13px;
       text-align: center;
-      color: var(--text-muted);
+      color: var(--muted);
     }
-    .repo-links a {
+    .links-row a {
       color: var(--cobalt);
       font-weight: 600;
       text-decoration: none;
     }
-    .repo-links a:hover { text-decoration: underline; }
+    .links-row a:hover { text-decoration: underline; }
     .subnote {
       font-size: 11.5px;
-      color: var(--text-muted);
+      color: var(--muted);
       text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span>ADITHYEN® — THE DIGITAL PLAYGROUND // GITHUB README PREVIEW</span>
+    <span>ADITHYEN® — EDITORIAL MAGAZINE README PREVIEW</span>
     <div>
       <button id="btn-desktop" class="active" onclick="setMode('desktop')">Desktop (940px)</button>
       <button id="btn-mobile" onclick="setMode('mobile')">Mobile (390px)</button>
@@ -125,34 +114,33 @@
 
   <main id="frame" class="readme-frame">
     <div class="stack">
-      <img class="panel" src="../assets/animations/playground-hero.gif" alt="Hero" />
+      <img class="panel" src="../assets/animations/hero-magazine.gif" alt="Hero" />
       <div class="pill-row">
         <a href="https://adhii-webpage.vercel.app"><img src="../assets/visualizations/btn_portfolio.svg" alt="Portfolio" /></a>
         <a href="https://github.com/Adithyenkandasamy"><img src="../assets/visualizations/btn_github.svg" alt="GitHub" /></a>
         <a href="https://www.linkedin.com/in/adithyen-k/"><img src="../assets/visualizations/btn_linkedin.svg" alt="LinkedIn" /></a>
       </div>
-      <div class="editorial-copy">
-        <strong>01 // ABOUT THE STUDIO</strong><br/>
-        I build <strong>scalable backend services</strong>, <strong>real-time web applications</strong>, and <strong>practical AI workflows</strong> — blending system design rigor with an editorial, design-first product mindset.
-      </div>
-      <img class="panel" src="../assets/animations/sticker-showcase.gif" alt="Sticker Collectibles" />
-      <img class="panel" src="../assets/visualizations/profile-stats.svg" alt="GitHub Snapshot" />
-      <img class="panel" src="../assets/visualizations/languages.svg" alt="Codebase Palette" />
-      <img class="panel" src="../assets/visualizations/contributions.svg" alt="Contribution Scrapbook" />
-      <img class="panel" src="../assets/visualizations/projects.svg" alt="Selected Works" />
-      <div class="repo-links">
-        <strong>Featured Repositories:</strong>
-        <a href="https://github.com/Adithyenkandasamy/RESQ">RESQ</a> ·
+      <img class="panel" src="../assets/visualizations/about-spread.svg" alt="About Me" />
+      <img class="panel" src="../assets/visualizations/tech-playground.svg" alt="Technology Playground" />
+      <img class="panel" src="../assets/visualizations/projects-showcase.svg" alt="Project Showcase" />
+      <div class="links-row">
         <a href="https://github.com/Adithyenkandasamy/Url_Shortner_HLD">URL Shortener</a> ·
-        <a href="https://github.com/Adithyenkandasamy/OneForAll">OneForAll AI</a> ·
-        <a href="https://github.com/Adithyenkandasamy/Social_Media_Platform_HLD">Social Media HLD</a>
+        <span>MessMate <em>(private)</em></span> ·
+        <a href="https://github.com/Adithyenkandasamy/RESQ">RESQ</a> ·
+        <span>Magizh Innovation <em>(private)</em></span>
       </div>
-      <img class="panel" src="../assets/animations/ai-companion.gif" alt="AI Companion" />
+      <img class="panel" src="../assets/visualizations/snapshot.svg" alt="Developer Snapshot" />
+      <img class="panel" src="../assets/animations/ai-mascot-header.gif" alt="AI Mascot Header" />
       <img class="panel" src="../assets/visualizations/weekly-ai.svg" alt="Weekly AI Dispatch" />
-      <img class="panel" src="../assets/visualizations/activity.svg" alt="Recent Activity" />
+      <img class="panel" src="../assets/visualizations/exploring.svg" alt="Currently Exploring" />
       <img class="panel" src="../assets/visualizations/footer.svg" alt="Footer" />
+      <div class="links-row">
+        <a href="https://adhii-webpage.vercel.app">Portfolio</a> ·
+        <a href="https://github.com/Adithyenkandasamy">GitHub</a> ·
+        <a href="https://www.linkedin.com/in/adithyen-k/">LinkedIn</a>
+      </div>
       <div class="subnote">
-        GitHub telemetry updates on scheduled syncs; Weekly AI Dispatch runs once per week; hero and companion visuals are looping studio animations.
+        GitHub data syncs incrementally on schedule · Weekly AI Dispatch runs once per week · Stickers &amp; hero loops are pre-rendered editorial animations.
       </div>
     </div>
   </main>
