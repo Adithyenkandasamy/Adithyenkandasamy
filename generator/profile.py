@@ -1,15 +1,9 @@
-"""Collect real-time GitHub profile metrics, uptime, LOC stats, and avatar ASCII art."""
+"""Collect real-time GitHub profile metrics, uptime, and LOC stats."""
 
 from __future__ import annotations
 
-import io
-import json
-from collections import deque
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any
-
-from PIL import Image, ImageEnhance, ImageFilter
 
 LEVEL_MAP = {
     "NONE": 0,
@@ -51,74 +45,6 @@ def compute_uptime(start_iso: str | None, now_dt: datetime | None = None) -> str
         parts.append(f"{months} month{'s' if months != 1 else ''}")
     parts.append(f"{days} day{'s' if days != 1 else ''}")
     return ", ".join(parts)
-
-
-def avatar_bytes_to_ascii(raw_bytes: bytes, width: int = 56, height: int = 38) -> list[str]:
-    """Convert GitHub profile avatar image into clean background-removed ASCII art lines."""
-    data = avatar_bytes_to_colored_ascii(raw_bytes, width=width, height=height)
-    return [row["text"] for row in data["rows"]]
-
-
-def avatar_bytes_to_colored_ascii(raw_bytes: bytes, width: int = 56, height: int = 38) -> dict[str, Any]:
-    """Convert GitHub avatar into background-removed, edge-sharpened colored ASCII grid."""
-    img = Image.open(io.BytesIO(raw_bytes)).convert("RGBA")
-    w0, h0 = img.size
-    px0 = img.load()
-    bg = px0[0, 0][:3]
-    visited = bytearray(w0 * h0)
-    q: deque[tuple[int, int]] = deque([(0, 0), (w0 - 1, 0), (0, h0 - 1), (w0 - 1, h0 - 1)])
-    for sx, sy in list(q):
-        visited[sy * w0 + sx] = 1
-
-    while q:
-        x, y = q.popleft()
-        r, g, b, _ = px0[x, y]
-        if ((r - bg[0]) ** 2 + (g - bg[1]) ** 2 + (b - bg[2]) ** 2) ** 0.5 > 48:
-            continue
-        px0[x, y] = (0, 0, 0, 0)
-        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if 0 <= nx < w0 and 0 <= ny < h0:
-                idx = ny * w0 + nx
-                if not visited[idx]:
-                    visited[idx] = 1
-                    q.append((nx, ny))
-
-    bbox = img.getbbox()
-    if bbox:
-        img = img.crop(bbox)
-
-    small = img.resize((width, height), Image.Resampling.LANCZOS)
-    rgb_img = ImageEnhance.Color(small.convert("RGB")).enhance(1.15)
-    gray = ImageEnhance.Contrast(
-        rgb_img.convert("L").filter(ImageFilter.UnsharpMask(radius=1.0, percent=150, threshold=2))
-    ).enhance(1.25)
-
-    # Solid dense characters so color carries shading cleanly without sparse dot gaps
-    ramp = ".:=*#%@WM"
-    spx = small.load()
-    rpx = rgb_img.load()
-    gpx = gray.load()
-
-    rows: list[dict[str, Any]] = []
-    for y in range(height):
-        chars: list[str] = []
-        colors: list[str] = []
-        for x in range(width):
-            _, _, _, a = spx[x, y]
-            if a < 110:
-                chars.append(" ")
-                colors.append("")
-            else:
-                v = gpx[x, y]
-                r, g, b = rpx[x, y]
-                # Use dense characters (#, %, @, W, M) across mid/dark features too for solid face/hair/bowtie
-                idx = max(4, min(len(ramp) - 1, (v * len(ramp)) // 256))
-                ch = ramp[idx]
-                chars.append(ch)
-                colors.append(f"{r:02x}{g:02x}{b:02x}")
-        rows.append({"text": "".join(chars), "colors": colors})
-
-    return {"width": width, "height": height, "rows": rows}
 
 
 def parse_contributions(raw_collection: dict[str, Any] | None, max_weeks: int = 53) -> dict[str, Any]:
@@ -219,10 +145,8 @@ def collect_profile_dataset(
     contributions: dict[str, Any],
     gql_overview: dict[str, Any] | None = None,
     loc_stats: dict[str, Any] | None = None,
-    avatar_ascii_path: Path | None = None,
-    avatar_bytes: bytes | None = None,
 ) -> dict[str, Any]:
-    """Assemble data/profile.json with real GitHub counts, LOC, uptime, and avatar ASCII."""
+    """Assemble data/profile.json with real GitHub counts, LOC, and uptime."""
     gh_cfg = profile_cfg.get("github") or {}
     neo_cfg = profile_cfg.get("neofetch") or {}
     dev_cfg = profile_cfg.get("developer") or {}
@@ -247,16 +171,6 @@ def collect_profile_dataset(
     total_commits = (loc_stats or {}).get("total_commits")
     if total_commits is None and contributions.get("available"):
         total_commits = contributions.get("total_commits")
-
-    if avatar_bytes and avatar_ascii_path is not None:
-        colored_data = avatar_bytes_to_colored_ascii(avatar_bytes)
-        avatar_ascii_path.parent.mkdir(parents=True, exist_ok=True)
-        avatar_ascii_path.write_text(
-            "\n".join(row["text"] for row in colored_data["rows"]) + "\n",
-            encoding="utf-8",
-        )
-        colored_json_path = avatar_ascii_path.with_suffix(".json")
-        colored_json_path.write_text(json.dumps(colored_data), encoding="utf-8")
 
     return {
         "username": username,

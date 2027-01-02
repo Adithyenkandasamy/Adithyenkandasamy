@@ -61,7 +61,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/profile.json data/repositories.json data/activity.json data/languages.json data/loc_cache.json data/avatar_ascii.txt data/avatar_ascii.json assets/ README.md
+          git add data/profile.json data/repositories.json data/activity.json data/languages.json data/loc_cache.json assets/ README.md
           if git diff --cached --quiet; then
             echo "No dataset or SVG changes detected."
             exit 0

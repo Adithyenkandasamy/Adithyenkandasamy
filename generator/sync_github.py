@@ -83,13 +83,6 @@ def run_sync(
         loc_cache_path,
     )
 
-    avatar_ascii_path = root_dir / "data" / "avatar_ascii.txt"
-    avatar_json_path = avatar_ascii_path.with_suffix(".json")
-    avatar_bytes = None
-    if force or not avatar_ascii_path.exists() or not avatar_json_path.exists():
-        avatar_url = (gql_overview or {}).get("avatarUrl") or (user or {}).get("avatar_url")
-        avatar_bytes = client.fetch_avatar_bytes(avatar_url)
-
     contrib_data = parse_contributions(
         raw_contrib, max_weeks=int((profile_cfg.get("contributions") or {}).get("weeks", 53))
     )
@@ -100,8 +93,6 @@ def run_sync(
         contrib_data,
         gql_overview=gql_overview,
         loc_stats=loc_stats,
-        avatar_ascii_path=avatar_ascii_path,
-        avatar_bytes=avatar_bytes,
     )
     repos_data = collect_repositories_dataset(
         client, list(projects_cfg.get("featured_projects") or []), repos
@@ -143,8 +134,8 @@ def run_sync(
     dark_svg = assets_dir / "neofetch-dark.svg"
     light_svg = assets_dir / "neofetch-light.svg"
     if profile_changed or force or not dark_svg.exists() or not light_svg.exists():
-        _write_svg(dark_svg, render_neofetch_svg(profile_cfg, profile_data, avatar_ascii_path, mode="dark"))
-        _write_svg(light_svg, render_neofetch_svg(profile_cfg, profile_data, avatar_ascii_path, mode="light"))
+        _write_svg(dark_svg, render_neofetch_svg(profile_cfg, profile_data, mode="dark"))
+        _write_svg(light_svg, render_neofetch_svg(profile_cfg, profile_data, mode="light"))
         readme_text, ch = replace_readme_marker(readme_text, "HERO", _format_hero_picture())
         readme_modified = readme_modified or ch
 
