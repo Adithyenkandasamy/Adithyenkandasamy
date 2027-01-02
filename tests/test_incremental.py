@@ -12,11 +12,13 @@ from unittest.mock import MagicMock, patch
 from generator.github_client import GitHubClient
 from generator.languages import collect_languages_dataset
 from generator.logger import _redact
-from generator.profile import parse_contributions
+from generator.profile import compute_uptime, parse_contributions
 from generator.store import replace_readme_marker, save_dataset_if_changed
 from generator.weekly_ai import run_weekly_ai
 from preview.validate import validate_ascii_boxes
 from renderer.ascii_linux import BOX_INNER_WIDTH, ascii_box
+from renderer.common import validate_svg
+from renderer.neofetch_svg import render_neofetch_svg
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,6 +29,28 @@ class IncrementalArchitectureTests(unittest.TestCase):
         self.assertEqual(validate_ascii_boxes(rendered), 1)
         for line in rendered.splitlines()[1:-1]:
             self.assertEqual(len(line), BOX_INNER_WIDTH + 2)
+
+    def test_neofetch_svg_renders_real_uptime_and_loc(self) -> None:
+        from datetime import datetime, timezone
+        self.assertEqual(compute_uptime("2024-07-06T10:47:02Z", datetime(2027, 1, 2, tzinfo=timezone.utc)), "2 years, 5 months, 27 days")
+        cfg = json.loads((ROOT_DIR / "config" / "profile.json").read_text(encoding="utf-8"))
+        pdata = {
+            "username": "Adithyenkandasamy",
+            "uptime": "2 years, 5 months, 27 days",
+            "public_repos": 139,
+            "contributed_repos": 16,
+            "total_stars": 5,
+            "total_commits": 1670,
+            "followers": 32,
+            "loc": {"available": True, "net_loc": 2238950, "additions": 2856935, "deletions": 617985},
+            "synced_at": "2027-01-02 14:15 UTC",
+        }
+        svg_dark = render_neofetch_svg(cfg, pdata, ROOT_DIR / "data" / "avatar_ascii.txt", mode="dark")
+        svg_light = render_neofetch_svg(cfg, pdata, ROOT_DIR / "data" / "avatar_ascii.txt", mode="light")
+        validate_svg(svg_dark, "neofetch-dark.svg")
+        validate_svg(svg_light, "neofetch-light.svg")
+        self.assertIn("2,856,935++", svg_dark)
+        self.assertIn("617,985--", svg_dark)
 
     def test_save_dataset_ignores_timestamp_only_change(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

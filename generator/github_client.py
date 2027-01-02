@@ -1,4 +1,4 @@
-"""GitHub REST and GraphQL API client with retries, caching, and rate-limit awareness."""
+"""GitHub REST and GraphQL API client with retries, caching, LOC aggregation, and rate-limit awareness."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ class GitHubClient:
         cache_dir: str | Path = ".cache/github",
         cache_ttl_seconds: int = 900,
         use_cache: bool = True,
-        timeout: int = 12,
+        timeout: int = 15,
         max_retries: int = 2,
     ) -> None:
         self.api_base = api_base.rstrip("/")
@@ -42,7 +42,7 @@ class GitHubClient:
         self.session.headers.update(
             {
                 "Accept": "application/vnd.github+json",
-                "User-Agent": "adithyen-digital-playground/1.0",
+                "User-Agent": "adithyen-neofetch-readme/1.0",
                 "X-GitHub-Api-Version": "2022-11-28",
             }
         )
@@ -293,15 +293,21 @@ class GitHubClient:
             cursor = page_info.get("endCursor")
         return collected
 
-    def get_contributions_graphql(self, username: str) -> dict[str, Any] | None:
+    def get_user_overview_graphql(self, username: str) -> dict[str, Any] | None:
         query = """
         query($login: String!) {
           user(login: $login) {
+            id
+            createdAt
+            avatarUrl
+            followers { totalCount }
+            repositoriesContributedTo(first: 1, contributionTypes: [COMMIT, PULL_REQUEST, ISSUE]) {
+              totalCount
+            }
             contributionsCollection {
               totalCommitContributions
               totalPullRequestContributions
               totalIssueContributions
-              totalPullRequestReviewContributions
               contributionCalendar {
                 totalContributions
                 weeks {
@@ -319,4 +325,111 @@ class GitHubClient:
         resp = self.post_graphql(query, {"login": username})
         if not resp:
             return None
-        return ((resp.get("data") or {}).get("user") or {}).get("contributionsCollection")
+        return (resp.get("data") or {}).get("user")
+
+    def get_contributions_graphql(self, username: str) -> dict[str, Any] | None:
+        overview = self.get_user_overview_graphql(username)
+        return (overview or {}).get("contributionsCollection")
+
+    def get_commit_and_loc_totals(
+        self,
+        username: str,
+        user_id: str | None,
+        repos: list[dict[str, Any]],
+        loc_cache_path: Path,
+    ) -> dict[str, Any]:
+        """Compute total commits, additions, deletions, and net LOC incrementally by repo pushed_at."""
+        if not self.has_token or not user_id:
+            return {
+                "available": False,
+                "total_commits": None,
+                "additions": None,
+                "deletions": None,
+                "net_loc": None,
+            }
+
+        prior: dict[str, Any] = {}
+        if loc_cache_path.exists():
+            try:
+                loaded = json.loads(loc_cache_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    prior = loaded
+            except (OSError, json.JSONDecodeError):
+                prior = {}
+
+        non_forks = [r for r in repos if not r.get("is_fork") and r.get("name")]
+        stale_names = []
+        for r in non_forks:
+            key = r.get("name_with_owner") or f"{username}/{r['name']}"
+            pushed = r.get("pushed_at") or r.get("updated_at") or ""
+            cached_entry = prior.get(key)
+            if not isinstance(cached_entry, dict) or cached_entry.get("pushed_at") != pushed:
+                stale_names.append((key, r["name"], pushed))
+
+        # Fetch missing/updated repos via batched GraphQL aliases (15 repos per call avoids 502 timeouts)
+        batch_size = 15
+        for i in range(0, len(stale_names), batch_size):
+            batch = stale_names[i : i + batch_size]
+            repo_fields = []
+            for idx, (_, repo_name, _) in enumerate(batch):
+                safe_name = repo_name.replace('"', '\\"')
+                repo_fields.append(
+                    f'r{idx}: repository(owner: "{username}", name: "{safe_name}") {{ '
+                    f'defaultBranchRef {{ target {{ ... on Commit {{ '
+                    f'history(first: 100, author: {{id: "{user_id}"}}) {{ '
+                    f'totalCount nodes {{ additions deletions }} }} }} }} }} }}'
+                )
+            query = "query {\n" + "\n".join(repo_fields) + "\n}"
+            resp = self._request_json("POST", self.graphql_url, json={"query": query})
+            data_node = (resp or {}).get("data") if isinstance(resp, dict) else None
+            if not isinstance(data_node, dict):
+                continue
+            for idx, (full_key, _, pushed) in enumerate(batch):
+                repo_obj = data_node.get(f"r{idx}") or {}
+                hist = ((repo_obj.get("defaultBranchRef") or {}).get("target") or {}).get("history") or {}
+                c_count = int(hist.get("totalCount") or 0)
+                adds = sum(int(cm.get("additions") or 0) for cm in (hist.get("nodes") or []))
+                dels = sum(int(cm.get("deletions") or 0) for cm in (hist.get("nodes") or []))
+                prior[full_key] = {
+                    "pushed_at": pushed,
+                    "commits": c_count,
+                    "additions": adds,
+                    "deletions": dels,
+                }
+
+        if stale_names:
+            try:
+                loc_cache_path.parent.mkdir(parents=True, exist_ok=True)
+                loc_cache_path.write_text(json.dumps(prior, indent=2) + "\n", encoding="utf-8")
+            except OSError:
+                pass
+
+        total_commits = 0
+        total_adds = 0
+        total_dels = 0
+        for r in non_forks:
+            key = r.get("name_with_owner") or f"{username}/{r['name']}"
+            entry = prior.get(key)
+            if isinstance(entry, dict):
+                total_commits += int(entry.get("commits") or 0)
+                total_adds += int(entry.get("additions") or 0)
+                total_dels += int(entry.get("deletions") or 0)
+
+        return {
+            "available": True,
+            "total_commits": total_commits,
+            "additions": total_adds,
+            "deletions": total_dels,
+            "net_loc": total_adds - total_dels,
+        }
+
+    def fetch_avatar_bytes(self, avatar_url: str | None) -> bytes | None:
+        if not avatar_url:
+            return None
+        try:
+            resp = requests.get(avatar_url, timeout=self.timeout)
+            if resp.ok and resp.content:
+                return resp.content
+        except requests.RequestException:
+            return None
+        return None

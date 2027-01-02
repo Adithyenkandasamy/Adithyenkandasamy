@@ -2,7 +2,8 @@ name: GitHub Data Sync
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    # Hourly GitHub telemetry, uptime, commits & LOC refresh
+    - cron: "0 * * * *"
   repository_dispatch:
     types: [github-data-sync]
   workflow_dispatch:
@@ -43,7 +44,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run incremental GitHub Data Sync (no AI calls)
+      - name: Run GitHub Data Sync (real stats, commits, LOC & neofetch SVGs)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -53,18 +54,18 @@ jobs:
           fi
           python -m generator.sync_github --no-cache $EXTRA_ARGS
 
-      - name: Validate ASCII README, datasets, and links
+      - name: Validate SVGs, datasets, ASCII alignment, and links
         run: python preview/validate.py
 
       - name: Commit and push only changed files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/profile.json data/repositories.json data/activity.json data/languages.json README.md
+          git add data/profile.json data/repositories.json data/activity.json data/languages.json data/loc_cache.json data/avatar_ascii.txt assets/ README.md
           if git diff --cached --quiet; then
-            echo "No dataset or README changes detected."
+            echo "No dataset or SVG changes detected."
             exit 0
           fi
-          git commit -m "chore(sync): incremental GitHub ASCII telemetry update [skip ci]"
+          git commit -m "chore(sync): real-time GitHub neofetch telemetry [skip ci]"
           git pull --rebase origin main
           git push

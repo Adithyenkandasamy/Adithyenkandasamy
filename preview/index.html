@@ -3,129 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Adithyen K — Linux ASCII Profile Preview</title>
+  <title>Adithyen K — Neofetch GitHub README Preview</title>
   <style>
     :root {
       --bg: #0d1117;
-      --surface: #161b22;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #3fb950;
       --border: #30363d;
+      --text: #e6edf3;
+      --link: #58a6ff;
     }
     body.light {
       --bg: #ffffff;
-      --surface: #f6f8fa;
-      --text: #1f2328;
-      --muted: #656d76;
-      --accent: #0969da;
       --border: #d0d7de;
+      --text: #1f2328;
+      --link: #0969da;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 24px 16px 48px;
+      padding: 24px 16px;
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
     }
     .toolbar {
-      max-width: 860px;
-      margin: 0 auto 16px;
+      max-width: 960px;
+      margin: 0 auto 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
+      font-size: 13px;
     }
     .toolbar button {
-      background: var(--bg);
+      background: transparent;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       cursor: pointer;
-      font-family: inherit;
     }
-    main {
-      max-width: 860px;
+    .gh-box {
+      max-width: 960px;
       margin: 0 auto;
-      padding: 28px;
+      padding: 20px 24px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--bg);
     }
-    pre {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 14px 16px;
-      overflow-x: auto;
-      font-family: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    .gh-tab {
       font-size: 13px;
-      line-height: 1.45;
-      color: var(--text);
+      font-weight: 600;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
     }
-    h3 {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 14px;
-      margin: 22px 0 8px;
-      color: var(--accent);
+    .gh-tab span {
+      border-bottom: 2px solid #f78166;
+      padding-bottom: 10px;
+    }
+    img {
+      width: 100%;
+      height: auto;
+      display: block;
     }
     .links {
       text-align: center;
+      margin-top: 14px;
       font-size: 14px;
-      margin: 14px 0;
     }
     .links a {
-      color: var(--accent);
+      color: var(--link);
       text-decoration: none;
       font-weight: 600;
     }
-    .links a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="toolbar">
-    <span>LINUX ASCII README PREVIEW (loaded directly from ../README.md)</span>
-    <button onclick="document.body.classList.toggle('light')">Toggle Dark / Light</button>
+    <span>GitHub README Neofetch Preview</span>
+    <button onclick="toggleTheme()">Toggle Dark / Light Mode</button>
   </div>
-  <main id="content">Loading README.md...</main>
+  <div class="gh-box">
+    <div class="gh-tab"><span>README</span></div>
+    <img id="neo-img" src="../assets/neofetch-dark.svg" alt="adithyen@kandasamy neofetch" />
+    <div class="links">
+      <a href="https://adhii-webpage.vercel.app">Portfolio</a> ·
+      <a href="https://github.com/Adithyenkandasamy">GitHub</a> ·
+      <a href="https://www.linkedin.com/in/adithyen-k/">LinkedIn</a>
+    </div>
+  </div>
   <script>
-    fetch('../README.md')
-      .then(r => r.text())
-      .then(md => {
-        const out = document.getElementById('content');
-        const cleaned = md.replace(/<!--[\s\S]*?-->/g, '');
-        const parts = cleaned.split(/```text\n([\s\S]*?)\n```/g);
-        let html = '';
-        parts.forEach((chunk, i) => {
-          if (i % 2 === 1) {
-            const esc = chunk.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            html += `<pre>${esc}</pre>`;
-          } else {
-            chunk.split('\n').forEach(line => {
-              const t = line.trim();
-              if (!t || t === '---') return;
-              if (t.startsWith('### ')) {
-                html += `<h3>${t.slice(4).replace(/`/g, '')}</h3>`;
-              } else if (t.startsWith('**Repositories:**')) {
-                const links = t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                  .replace(/\*(.*?)\*/g, '<em>$1</em>')
-                  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-                html += `<div class="links">${links}</div>`;
-              } else if (t.startsWith('<p') || t.startsWith('<a') || t.startsWith('</p') || t.startsWith('&nbsp;')) {
-                html += line + '\n';
-              }
-            });
-          }
-        });
-        out.innerHTML = html;
-      });
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const img = document.getElementById('neo-img');
+      img.src = document.body.classList.contains('light')
+        ? '../assets/neofetch-light.svg'
+        : '../assets/neofetch-dark.svg';
+    }
   </script>
 </body>
 </html>

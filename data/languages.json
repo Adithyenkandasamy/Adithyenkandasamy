@@ -1,17 +1,17 @@
 {
   "available": true,
-  "total_bytes": 13130215,
+  "total_bytes": 13087999,
   "repo_count": 125,
   "languages": [
     {
       "name": "Python",
-      "bytes": 5975826,
-      "percent": 45.5
+      "bytes": 5935052,
+      "percent": 45.3
     },
     {
       "name": "TypeScript",
       "bytes": 4132695,
-      "percent": 31.5
+      "percent": 31.6
     },
     {
       "name": "Dart",
@@ -30,9 +30,9 @@
     },
     {
       "name": "Other",
-      "bytes": 715409,
-      "percent": 5.4
+      "bytes": 713967,
+      "percent": 5.5
     }
   ],
-  "synced_at": "2027-01-01 18:41 UTC"
+  "synced_at": "2027-01-02 14:16 UTC"
 }

@@ -1,4 +1,4 @@
-"""Incremental GitHub Data Sync for the plain-ASCII Linux GitHub profile."""
+"""Incremental GitHub Data Sync rendering neofetch dark/light SVGs and README sections."""
 
 from __future__ import annotations
 
@@ -16,13 +16,33 @@ from generator.repositories import collect_repositories_dataset
 from generator.store import replace_readme_marker, save_dataset_if_changed
 from renderer.ascii_linux import (
     render_linux_activity,
-    render_linux_hero,
-    render_linux_languages_and_snapshot,
     render_linux_projects,
 )
+from renderer.common import validate_svg
+from renderer.neofetch_svg import render_neofetch_svg
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 log = get_logger("sync_github")
+
+
+def _write_svg(path: Path, content: str) -> None:
+    validate_svg(content, label=path.name)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content + "\n", encoding="utf-8")
+
+
+def _format_hero_picture() -> str:
+    return "\n".join(
+        [
+            "<div align=\"center\">",
+            "  <picture>",
+            '    <source media="(prefers-color-scheme: dark)" srcset="assets/neofetch-dark.svg" />',
+            '    <source media="(prefers-color-scheme: light)" srcset="assets/neofetch-light.svg" />',
+            '    <img src="assets/neofetch-dark.svg" width="100%" alt="adithyen@kandasamy neofetch" />',
+            "  </picture>",
+            "</div>",
+        ]
+    )
 
 
 def run_sync(
@@ -46,18 +66,42 @@ def run_sync(
     )
 
     log.info(
-        "Starting incremental GitHub data sync",
+        "Starting real-time GitHub data sync",
         extra={"fields": {"username": username, "has_token": client.has_token}},
     )
     user = client.get_user(username)
     repos = client.get_all_public_repositories(username)
-    raw_contrib = client.get_contributions_graphql(username)
+    gql_overview = client.get_user_overview_graphql(username)
+    raw_contrib = (gql_overview or {}).get("contributionsCollection")
     events = client.get_public_events(username, per_page=40)
+
+    loc_cache_path = root_dir / "data" / "loc_cache.json"
+    loc_stats = client.get_commit_and_loc_totals(
+        username,
+        (gql_overview or {}).get("id"),
+        repos,
+        loc_cache_path,
+    )
+
+    avatar_ascii_path = root_dir / "data" / "avatar_ascii.txt"
+    avatar_bytes = None
+    if force or not avatar_ascii_path.exists():
+        avatar_url = (gql_overview or {}).get("avatarUrl") or (user or {}).get("avatar_url")
+        avatar_bytes = client.fetch_avatar_bytes(avatar_url)
 
     contrib_data = parse_contributions(
         raw_contrib, max_weeks=int((profile_cfg.get("contributions") or {}).get("weeks", 53))
     )
-    profile_data = collect_profile_dataset(profile_cfg, user, repos, contrib_data)
+    profile_data = collect_profile_dataset(
+        profile_cfg,
+        user,
+        repos,
+        contrib_data,
+        gql_overview=gql_overview,
+        loc_stats=loc_stats,
+        avatar_ascii_path=avatar_ascii_path,
+        avatar_bytes=avatar_bytes,
+    )
     repos_data = collect_repositories_dataset(
         client, list(projects_cfg.get("featured_projects") or []), repos
     )
@@ -75,6 +119,7 @@ def run_sync(
     )
 
     data_dir = root_dir / "data"
+    assets_dir = root_dir / "assets"
     readme_path = root_dir / "README.md"
     readme_text = readme_path.read_text(encoding="utf-8")
     readme_modified = False
@@ -94,22 +139,12 @@ def run_sync(
     if act_changed:
         updated_datasets.append("activity")
 
-    if profile_changed or repos_changed or force:
-        readme_text, ch = replace_readme_marker(
-            readme_text, "HERO", render_linux_hero(profile_cfg, profile_data, repos_data)
-        )
-        readme_modified = readme_modified or ch
-
-    if profile_changed or lang_changed or repos_changed or force:
-        enriched_profile = {
-            **profile_data,
-            "recent_repos_list": repos_data.get("recent_repositories") or [],
-        }
-        readme_text, ch = replace_readme_marker(
-            readme_text,
-            "PROFILE",
-            render_linux_languages_and_snapshot(enriched_profile, lang_data),
-        )
+    dark_svg = assets_dir / "neofetch-dark.svg"
+    light_svg = assets_dir / "neofetch-light.svg"
+    if profile_changed or force or not dark_svg.exists() or not light_svg.exists():
+        _write_svg(dark_svg, render_neofetch_svg(profile_cfg, profile_data, avatar_ascii_path, mode="dark"))
+        _write_svg(light_svg, render_neofetch_svg(profile_cfg, profile_data, avatar_ascii_path, mode="light"))
+        readme_text, ch = replace_readme_marker(readme_text, "HERO", _format_hero_picture())
         readme_modified = readme_modified or ch
 
     if repos_changed or force:
@@ -136,9 +171,9 @@ def run_sync(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Incremental GitHub Data Sync for Linux ASCII README.")
+    parser = argparse.ArgumentParser(description="Real-time incremental GitHub sync for neofetch README.")
     parser.add_argument("--no-cache", action="store_true", help="Bypass GitHub API disk cache.")
-    parser.add_argument("--force", action="store_true", help="Force regenerate all ASCII README blocks.")
+    parser.add_argument("--force", action="store_true", help="Force regenerate all SVGs and markers.")
     args = parser.parse_args()
     run_sync(use_cache=not args.no_cache, force=args.force)
 
