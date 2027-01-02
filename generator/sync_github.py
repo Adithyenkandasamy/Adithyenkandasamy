@@ -84,8 +84,9 @@ def run_sync(
     )
 
     avatar_ascii_path = root_dir / "data" / "avatar_ascii.txt"
+    avatar_json_path = avatar_ascii_path.with_suffix(".json")
     avatar_bytes = None
-    if force or not avatar_ascii_path.exists():
+    if force or not avatar_ascii_path.exists() or not avatar_json_path.exists():
         avatar_url = (gql_overview or {}).get("avatarUrl") or (user or {}).get("avatar_url")
         avatar_bytes = client.fetch_avatar_bytes(avatar_url)
 
